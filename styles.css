@@ -722,9 +722,19 @@ html[data-theme="light"] .dot-light {
 .folio-wordmark {
   display: block;
   width: auto;
-  height: 40px;
-  border-radius: 7px;
-  box-shadow: 0 0 0 1px var(--line);
+  height: 26px;
+}
+
+.folio-wordmark-light {
+  display: none;
+}
+
+html[data-theme="light"] .folio-wordmark-dark {
+  display: none;
+}
+
+html[data-theme="light"] .folio-wordmark-light {
+  display: block;
 }
 
 .index-name--studio {
@@ -1942,7 +1952,7 @@ html[data-theme="light"] .forma-art .logo-light {
   }
 
   .folio-wordmark {
-    height: 35px;
+    height: 23px;
   }
 
   .index-name--studio {
