@@ -592,13 +592,15 @@
           var medalEl = slideInfo.medal;
           var coinEl = slideInfo.coin;
           var pointerId = null;
-          var ignoreLeaveUntil = 0;
 
           medalEl.addEventListener('click', function () {
             if (certCurrent !== slideInfo.index) {
               // A peeked badge: bring the row to it and keep it active while the row moves under the pointer.
               certSetCurrent(slideInfo.index, true);
-              ignoreLeaveUntil = Date.now() + (reduceMotion.matches ? 0 : 700);
+              if (!reduceMotion.matches) {
+                slideInfo.suppressLeave = true;
+                window.setTimeout(function () { slideInfo.suppressLeave = false; }, 1600);
+              }
               certActivate(medalEl);
               return;
             }
@@ -646,7 +648,7 @@
 
           medalEl.addEventListener('pointerleave', function (event) {
             if (event.pointerType !== 'mouse') return;
-            if (Date.now() < ignoreLeaveUntil) return;
+            if (slideInfo.suppressLeave) return;
             certClear(medalEl);
           });
 
@@ -719,6 +721,7 @@
           if (certSettleTimer) window.clearTimeout(certSettleTimer);
           certSettleTimer = window.setTimeout(function () {
             certSettleTimer = null;
+            certSlides.forEach(function (slide) { slide.suppressLeave = false; });
             certSetCurrent(certNearest(), false);
           }, 90);
         });
