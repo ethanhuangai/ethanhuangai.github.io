@@ -36,10 +36,6 @@
       display: block;
     }
 
-    html.loader-on .loader {
-      animation: loader-auto-hide 180ms linear 1020ms forwards;
-    }
-
     .loader-panel {
       position: absolute;
       left: 0;
@@ -111,15 +107,13 @@
       animation: loader-step-out 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
+    html[data-intro="on"] .hero .title-line,
     html.js.loader-on .hero .title-line {
       animation-play-state: paused;
     }
 
-    @keyframes loader-auto-hide {
-      to {
-        opacity: 0;
-        visibility: hidden;
-      }
+    html.loader-reveal .hero .title-line {
+      animation-play-state: running;
     }
 
     @keyframes loader-panel-up {
@@ -223,13 +217,30 @@
 
       var reduce = false;
       try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) {}
-      var intro = false;
-      if (!reduce) {
-        try { intro = sessionStorage.getItem('eh-intro') !== '1'; } catch (error) { intro = false; }
-      }
-      if (intro) {
+      if (reduce) return;
+
+      // A reload or a back/forward move never plays the intro, even when the session marker is missing
+      // (for example after the browser showed a prerendered copy of the page).
+      var navType = '';
+      try {
+        var entries = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+        navType = entries && entries[0] ? entries[0].type : '';
+        if (!navType && window.performance && performance.navigation) {
+          var legacy = performance.navigation.type;
+          navType = legacy === 1 ? 'reload' : legacy === 2 ? 'back_forward' : 'navigate';
+        }
+      } catch (error) {}
+
+      var seen = false;
+      try { seen = sessionStorage.getItem('eh-intro') === '1'; } catch (error) { seen = false; }
+      try { sessionStorage.setItem('eh-intro', '1'); } catch (error) {}
+
+      if (navType === 'reload' || navType === 'back_forward' || seen) return;
+
+      // Play the intro once per tab. The end-of-body script starts it when the page is on screen.
+      root.setAttribute('data-intro', 'on');
+      if (document.visibilityState !== 'hidden' && !document.prerendering) {
         root.classList.add('loader-on');
-        try { sessionStorage.setItem('eh-intro', '1'); } catch (error) {}
       }
     })();
   </script>
@@ -660,15 +671,19 @@
   </div>
 
   <script>
-    /* The intro timeline starts here, after the page markup and the stylesheet are ready.
-       It is inline so a slow or blocked script.js cannot cut the animation short.
-       The clock starts on the first painted frame of the cover, so slow loads still play the full mark animation. */
+    /* The intro starts only while the page is on screen, and the cover, the mark and the reveal are all
+       driven from here. A prerendered page, a background tab or a slow load can therefore never show
+       a late cover or a half-played animation. Inline so a slow or blocked script.js is not involved. */
     (function () {
       var root = document.documentElement;
-      if (!root.classList.contains('loader-on')) return;
+      if (root.getAttribute('data-intro') !== 'on') return;
+      if (root.classList.contains('loader-reveal')) return;
 
-      var reduce = false;
-      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) {}
+      var begun = false;
+
+      function onScreen() {
+        return document.visibilityState !== 'hidden' && !document.prerendering;
+      }
 
       function reveal() {
         if (!root.classList.contains('loader-on')) return;
@@ -679,6 +694,7 @@
       function finish() {
         root.classList.remove('loader-on');
         root.classList.remove('loader-reveal');
+        root.removeAttribute('data-intro');
       }
 
       function start() {
@@ -687,15 +703,32 @@
         window.setTimeout(finish, 3000);
       }
 
-      if (reduce) {
-        finish();
-        return;
+      function begin() {
+        if (begun) return;
+        begun = true;
+
+        var reduce = false;
+        try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) {}
+        if (reduce) {
+          finish();
+          return;
+        }
+
+        root.classList.add('loader-on');
+        try { sessionStorage.setItem('eh-intro', '1'); } catch (error) {}
+
+        if (window.requestAnimationFrame) {
+          window.requestAnimationFrame(start);
+        } else {
+          start();
+        }
       }
 
-      if (window.requestAnimationFrame) {
-        window.requestAnimationFrame(start);
+      if (onScreen()) {
+        begin();
       } else {
-        start();
+        document.addEventListener('prerenderingchange', function () { if (onScreen()) begin(); });
+        document.addEventListener('visibilitychange', function () { if (onScreen()) begin(); });
       }
     })();
   </script>
