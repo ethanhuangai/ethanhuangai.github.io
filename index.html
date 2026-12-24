@@ -15,6 +15,203 @@
   <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    /* Intro loader: the Forma mark on ink, then the ink opens into the page. */
+    /* This block stays in the head so the cover and its motion do not depend on the main stylesheet or on script.js. */
+    html.loader-on {
+      background: #0F1115;
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    html.loader-on .loader,
+    html.loader-reveal .loader {
+      display: block;
+    }
+
+    html.loader-on .loader {
+      animation: loader-auto-hide 180ms linear 1020ms forwards;
+    }
+
+    .loader-panel {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50.2%;
+      background: #0F1115;
+    }
+
+    .loader-panel--top {
+      top: 0;
+    }
+
+    .loader-panel--bottom {
+      bottom: 0;
+    }
+
+    html.loader-reveal .loader-panel--top {
+      animation: loader-panel-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    html.loader-reveal .loader-panel--bottom {
+      animation: loader-panel-down 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .loader-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 340px;
+      height: 340px;
+      margin: -170px 0 0 -170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(91, 124, 250, 0.3), rgba(91, 124, 250, 0.08) 42%, transparent 68%);
+      opacity: 0;
+      animation: loader-glow-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+    }
+
+    html.loader-reveal .loader-glow {
+      animation: loader-glow-out 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .loader-mark-wrap {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .loader-mark {
+      display: block;
+      width: 68px;
+      height: auto;
+      opacity: 0;
+      animation: loader-mark-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+
+    .loader-step {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: loader-step-in 340ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+    }
+
+    html.loader-reveal .loader-mark {
+      animation: loader-mark-out 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    html.loader-reveal .loader-step {
+      animation: loader-step-out 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    html.js.loader-on .hero .title-line {
+      animation-play-state: paused;
+    }
+
+    @keyframes loader-auto-hide {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+
+    @keyframes loader-panel-up {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(0, -101%, 0);
+      }
+    }
+
+    @keyframes loader-panel-down {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(0, 100%, 0);
+      }
+    }
+
+    @keyframes loader-glow-in {
+      from {
+        opacity: 0;
+        transform: scale(0.72);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes loader-glow-out {
+      from {
+        opacity: 1;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: scale(2.4);
+      }
+    }
+
+    @keyframes loader-mark-in {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes loader-mark-out {
+      from {
+        opacity: 1;
+        transform: none;
+      }
+      to {
+        opacity: 0;
+        transform: scale(1.32);
+      }
+    }
+
+    @keyframes loader-step-in {
+      from {
+        transform: scale(0.82);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes loader-step-out {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(1.7);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader {
+        display: none !important;
+      }
+
+      html.js.loader-on .hero .title-line {
+        animation-play-state: running;
+      }
+    }
+  </style>
   <script>
     (function () {
       var root = document.documentElement;
@@ -33,14 +230,10 @@
       if (intro) {
         root.classList.add('loader-on');
         try { sessionStorage.setItem('eh-intro', '1'); } catch (error) {}
-        window.setTimeout(function () {
-          root.classList.remove('loader-on');
-          root.classList.remove('loader-reveal');
-        }, 2000);
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -466,6 +659,47 @@
     </button>
   </div>
 
-  <script src="script.js" defer></script>
+  <script>
+    /* The intro timeline starts here, after the page markup and the stylesheet are ready.
+       It is inline so a slow or blocked script.js cannot cut the animation short.
+       The clock starts on the first painted frame of the cover, so slow loads still play the full mark animation. */
+    (function () {
+      var root = document.documentElement;
+      if (!root.classList.contains('loader-on')) return;
+
+      var reduce = false;
+      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) {}
+
+      function reveal() {
+        if (!root.classList.contains('loader-on')) return;
+        root.classList.remove('loader-on');
+        root.classList.add('loader-reveal');
+      }
+
+      function finish() {
+        root.classList.remove('loader-on');
+        root.classList.remove('loader-reveal');
+      }
+
+      function start() {
+        window.setTimeout(reveal, 430);
+        window.setTimeout(finish, 980);
+        window.setTimeout(finish, 3000);
+      }
+
+      if (reduce) {
+        finish();
+        return;
+      }
+
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(start);
+      } else {
+        start();
+      }
+    })();
+  </script>
+
+  <script src="script.js?v=8" defer></script>
 </body>
 </html>

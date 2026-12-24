@@ -5,44 +5,6 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-  /* Intro loader: the Forma mark, then the ink opens into the site */
-
-  var loader = document.getElementById('loader');
-  var loaderRevealTimer = null;
-  var loaderDoneTimer = null;
-
-  function finishLoader() {
-    root.classList.remove('loader-on');
-    root.classList.remove('loader-reveal');
-
-    if (loaderRevealTimer) {
-      window.clearTimeout(loaderRevealTimer);
-      loaderRevealTimer = null;
-    }
-    if (loaderDoneTimer) {
-      window.clearTimeout(loaderDoneTimer);
-      loaderDoneTimer = null;
-    }
-  }
-
-  if (root.classList.contains('loader-on')) {
-    if (reduceMotion.matches || !loader) {
-      finishLoader();
-    } else {
-      loaderRevealTimer = window.setTimeout(function () {
-        root.classList.remove('loader-on');
-        root.classList.add('loader-reveal');
-        loaderRevealTimer = null;
-      }, 430);
-
-      loaderDoneTimer = window.setTimeout(function () {
-        finishLoader();
-      }, 980);
-    }
-  } else if (root.classList.contains('loader-reveal')) {
-    finishLoader();
-  }
-
   /* Header condenses on scroll */
 
   var header = document.getElementById('site-header');
