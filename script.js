@@ -399,12 +399,28 @@
     var certDescEl = certInfo ? certInfo.querySelector('[data-cert-desc]') : null;
     var certDateEl = certInfo ? certInfo.querySelector('[data-cert-date]') : null;
     var certFormatEl = certInfo ? certInfo.querySelector('[data-cert-format]') : null;
+
+    var certViewer = document.getElementById('cert-viewer');
+    var certViewerMedal = certViewer ? certViewer.querySelector('[data-cert-viewer-medal]') : null;
+    var certViewerFace = certViewer ? certViewer.querySelector('[data-cert-viewer-face]') : null;
+    var certViewerClose = certViewer ? certViewer.querySelector('.cert-viewer-close') : null;
+    var certViewerIssuerEl = certViewer ? certViewer.querySelector('[data-cert-viewer-issuer]') : null;
+    var certViewerTitleEl = certViewer ? certViewer.querySelector('[data-cert-viewer-title]') : null;
+    var certViewerDescEl = certViewer ? certViewer.querySelector('[data-cert-viewer-desc]') : null;
+    var certViewerDateEl = certViewer ? certViewer.querySelector('[data-cert-viewer-date]') : null;
+    var certViewerFormatEl = certViewer ? certViewer.querySelector('[data-cert-viewer-format]') : null;
+
     var certSlides = [];
     var certCurrent = -1;
-    var certActive = null;
     var certScrollFrame = null;
     var certSettleTimer = null;
     var certTotal = certifications.length;
+    var certViewerOpen = false;
+    var certViewerClosing = false;
+    var certViewerTimer = null;
+    var certViewerTiltTimer = null;
+    var certViewerReturn = null;
+    var certViewerPointerId = null;
 
     function certInitials(name) {
       var letters = String(name || '').split(/\s+/).filter(Boolean).map(function (word) {
@@ -427,25 +443,61 @@
       }
     }
 
-    function certClear(medal) {
+    function certAlt(item) {
+      return item.alt || ((item.title || 'Certification') + ', ' + (item.issuer || ''));
+    }
+
+    function certFillFace(face, item, index) {
+      if (!face) return;
+      var alt = certAlt(item);
+      while (face.firstChild) face.removeChild(face.firstChild);
+      face.classList.remove('cert-face--empty');
+
+      if (item.image) {
+        var img = document.createElement('img');
+        img.src = item.image;
+        img.alt = alt;
+        if (item.width) img.width = item.width;
+        if (item.height) img.height = item.height;
+        img.loading = index === 0 ? 'eager' : 'lazy';
+        img.decoding = 'async';
+        img.draggable = false;
+        face.appendChild(img);
+      } else {
+        face.classList.add('cert-face--empty');
+        var placeholder = document.createElement('span');
+        placeholder.className = 'cert-placeholder';
+        placeholder.setAttribute('role', 'img');
+        placeholder.setAttribute('aria-label', alt);
+        var mark = document.createElement('span');
+        mark.className = 'cert-placeholder-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = certInitials(item.issuer);
+        var markName = document.createElement('span');
+        markName.className = 'cert-placeholder-name';
+        markName.setAttribute('aria-hidden', 'true');
+        markName.textContent = item.issuer || 'Certification';
+        placeholder.appendChild(mark);
+        placeholder.appendChild(markName);
+        face.appendChild(placeholder);
+      }
+
+      var shine = document.createElement('span');
+      shine.className = 'cert-shine';
+      shine.setAttribute('aria-hidden', 'true');
+      face.appendChild(shine);
+    }
+
+    function certResetTilt(medal) {
       if (!medal) return;
       var coin = medal.querySelector('.cert-coin');
-      medal.classList.remove('is-active', 'is-tracking');
-      medal.setAttribute('aria-pressed', 'false');
+      medal.classList.remove('is-tracking');
       if (coin) {
         coin.style.setProperty('--rx', '0');
         coin.style.setProperty('--ry', '0');
       }
       medal.style.setProperty('--sx', '50%');
       medal.style.setProperty('--sy', '30%');
-      if (certActive === medal) certActive = null;
-    }
-
-    function certActivate(medal) {
-      if (certActive && certActive !== medal) certClear(certActive);
-      certActive = medal;
-      medal.classList.add('is-active');
-      medal.setAttribute('aria-pressed', 'true');
     }
 
     function certTilt(medal, clientX, clientY) {
@@ -500,10 +552,7 @@
       if (certPrev) certPrev.disabled = index === 0;
       if (certNext) certNext.disabled = index === certSlides.length - 1;
 
-      if (changed) {
-        if (certActive) certClear(certActive);
-        certPaintInfo(certSlides[index]);
-      }
+      if (changed) certPaintInfo(certSlides[index]);
 
       if (animate && certTrack) {
         var slide = certSlides[index].el;
@@ -522,7 +571,6 @@
 
     if (certTrack) {
       certifications.forEach(function (item, index) {
-        var alt = item.alt || ((item.title || 'Certification') + ', ' + (item.issuer || ''));
         var slide = document.createElement('li');
         slide.className = 'cert-slide';
         slide.style.setProperty('--i', String(index));
@@ -532,7 +580,7 @@
         var medal = document.createElement('button');
         medal.className = 'cert-medal';
         medal.type = 'button';
-        medal.setAttribute('aria-pressed', 'false');
+        medal.setAttribute('aria-haspopup', 'dialog');
 
         var floater = document.createElement('span');
         floater.className = 'cert-float';
@@ -543,40 +591,7 @@
         thick.setAttribute('aria-hidden', 'true');
         var face = document.createElement('span');
         face.className = 'cert-face';
-
-        if (item.image) {
-          var img = document.createElement('img');
-          img.src = item.image;
-          img.alt = alt;
-          if (item.width) img.width = item.width;
-          if (item.height) img.height = item.height;
-          img.loading = index === 0 ? 'eager' : 'lazy';
-          img.decoding = 'async';
-          img.draggable = false;
-          face.appendChild(img);
-        } else {
-          face.classList.add('cert-face--empty');
-          var placeholder = document.createElement('span');
-          placeholder.className = 'cert-placeholder';
-          placeholder.setAttribute('role', 'img');
-          placeholder.setAttribute('aria-label', alt);
-          var mark = document.createElement('span');
-          mark.className = 'cert-placeholder-mark';
-          mark.setAttribute('aria-hidden', 'true');
-          mark.textContent = certInitials(item.issuer);
-          var markName = document.createElement('span');
-          markName.className = 'cert-placeholder-name';
-          markName.setAttribute('aria-hidden', 'true');
-          markName.textContent = item.issuer || 'Certification';
-          placeholder.appendChild(mark);
-          placeholder.appendChild(markName);
-          face.appendChild(placeholder);
-        }
-
-        var shine = document.createElement('span');
-        shine.className = 'cert-shine';
-        shine.setAttribute('aria-hidden', 'true');
-        face.appendChild(shine);
+        certFillFace(face, item, index);
 
         coin.appendChild(thick);
         coin.appendChild(face);
@@ -585,103 +600,12 @@
         slide.appendChild(medal);
         certTrack.appendChild(slide);
 
-        var info = { el: slide, medal: medal, coin: coin, item: item, index: index };
+        var info = { el: slide, medal: medal, item: item, index: index };
         certSlides.push(info);
 
-        (function (slideInfo) {
-          var medalEl = slideInfo.medal;
-          var coinEl = slideInfo.coin;
-          var pointerId = null;
-
-          medalEl.addEventListener('click', function () {
-            if (certCurrent !== slideInfo.index) {
-              // A peeked badge: bring the row to it and keep it active while the row moves under the pointer.
-              certSetCurrent(slideInfo.index, true);
-              if (!reduceMotion.matches) {
-                slideInfo.suppressLeave = true;
-                window.setTimeout(function () { slideInfo.suppressLeave = false; }, 1600);
-              }
-              certActivate(medalEl);
-              return;
-            }
-
-            if (medalEl.classList.contains('is-active')) {
-              certClear(medalEl);
-            } else {
-              certActivate(medalEl);
-            }
-          });
-
-          medalEl.addEventListener('pointerdown', function (event) {
-            pointerId = event.pointerId;
-          });
-
-          medalEl.addEventListener('pointermove', function (event) {
-            if (reduceMotion.matches || !medalEl.classList.contains('is-active')) return;
-
-            if (event.pointerType === 'mouse') {
-              medalEl.classList.add('is-tracking');
-              certTilt(medalEl, event.clientX, event.clientY);
-            } else if (pointerId === event.pointerId) {
-              medalEl.classList.add('is-tracking');
-              certTilt(medalEl, event.clientX, event.clientY);
-            }
-          });
-
-          function releaseTilt(event) {
-            if (event && event.pointerId !== pointerId) return;
-            pointerId = null;
-            if (event && event.pointerType === 'mouse') return;
-            medalEl.classList.remove('is-tracking');
-            coinEl.style.setProperty('--rx', '0');
-            coinEl.style.setProperty('--ry', '0');
-            medalEl.style.setProperty('--sx', '50%');
-            medalEl.style.setProperty('--sy', '30%');
-          }
-
-          medalEl.addEventListener('pointerup', releaseTilt);
-
-          medalEl.addEventListener('pointercancel', function (event) {
-            releaseTilt(event);
-            if (medalEl.classList.contains('is-active')) certClear(medalEl);
-          });
-
-          medalEl.addEventListener('pointerleave', function (event) {
-            if (event.pointerType !== 'mouse') return;
-            if (slideInfo.suppressLeave) return;
-            certClear(medalEl);
-          });
-
-          medalEl.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && medalEl.classList.contains('is-active')) {
-              certClear(medalEl);
-              return;
-            }
-
-            if (!medalEl.classList.contains('is-active') || reduceMotion.matches) return;
-
-            var ry = parseFloat(coinEl.style.getPropertyValue('--ry')) || 0;
-            var rx = parseFloat(coinEl.style.getPropertyValue('--rx')) || 0;
-
-            if (event.key === 'ArrowLeft') {
-              coinEl.style.setProperty('--ry', String(Math.max(-13, ry - 4)));
-              event.preventDefault();
-            } else if (event.key === 'ArrowRight') {
-              coinEl.style.setProperty('--ry', String(Math.min(13, ry + 4)));
-              event.preventDefault();
-            } else if (event.key === 'ArrowUp') {
-              coinEl.style.setProperty('--rx', String(Math.max(-9, rx - 3)));
-              event.preventDefault();
-            } else if (event.key === 'ArrowDown') {
-              coinEl.style.setProperty('--rx', String(Math.min(9, rx + 3)));
-              event.preventDefault();
-            }
-          });
-
-          medalEl.addEventListener('blur', function () {
-            if (medalEl.classList.contains('is-active')) certClear(medalEl);
-          });
-        })(info);
+        medal.addEventListener('click', function () {
+          certOpenViewer(index, medal);
+        });
       });
     }
 
@@ -721,7 +645,6 @@
           if (certSettleTimer) window.clearTimeout(certSettleTimer);
           certSettleTimer = window.setTimeout(function () {
             certSettleTimer = null;
-            certSlides.forEach(function (slide) { slide.suppressLeave = false; });
             certSetCurrent(certNearest(), false);
           }, 90);
         });
@@ -731,6 +654,189 @@
     window.addEventListener('resize', function () {
       certSetCurrent(certNearest(), false);
     });
+
+    function certPaintViewer(item) {
+      if (!certViewer) return;
+      certFillFace(certViewerFace, item, 0);
+      if (certViewerIssuerEl) certViewerIssuerEl.textContent = item.issuer || '';
+      if (certViewerTitleEl) certViewerTitleEl.textContent = item.title || '';
+      if (certViewerDescEl) certViewerDescEl.textContent = item.description || '';
+      if (certViewerDateEl) certViewerDateEl.textContent = item.date || '';
+      if (certViewerFormatEl) {
+        certViewerFormatEl.textContent = item.format || '';
+        var formatWrap = certViewerFormatEl.parentNode;
+        if (formatWrap && formatWrap.tagName === 'DIV') formatWrap.hidden = !item.format;
+      }
+    }
+
+    function certOpenViewer(index, trigger) {
+      if (!certViewer || !certViewerMedal || !certSlides.length) return;
+      index = Math.max(0, Math.min(certSlides.length - 1, index));
+      var slide = certSlides[index];
+      if (!slide) return;
+
+      if (certViewerTimer) {
+        window.clearTimeout(certViewerTimer);
+        certViewerTimer = null;
+      }
+      certViewerClosing = false;
+
+      if (certCurrent !== index) certSetCurrent(index, true);
+
+      certViewerReturn = trigger || slide.medal;
+      certPaintViewer(slide.item);
+      if (certViewerTiltTimer) {
+        window.clearTimeout(certViewerTiltTimer);
+        certViewerTiltTimer = null;
+      }
+      certResetTilt(certViewerMedal);
+      certViewerMedal.classList.add('is-active');
+
+      certViewer.hidden = false;
+      certViewerOpen = true;
+      root.classList.add('cert-viewer-open');
+      certViewer.offsetWidth;
+      certViewer.classList.remove('is-closing');
+      certViewer.classList.add('is-open');
+      certViewerMedal.focus({ preventScroll: true });
+    }
+
+    function certCloseViewer() {
+      if (!certViewer || !certViewerOpen || certViewerClosing) return;
+      certViewerOpen = false;
+      certViewerClosing = true;
+      certViewer.classList.remove('is-open');
+      certViewer.classList.add('is-closing');
+      if (certViewerTiltTimer) {
+        window.clearTimeout(certViewerTiltTimer);
+        certViewerTiltTimer = null;
+      }
+      certResetTilt(certViewerMedal);
+      if (certViewerTimer) window.clearTimeout(certViewerTimer);
+      certViewerTimer = window.setTimeout(function () {
+        certViewerTimer = null;
+        certViewerClosing = false;
+        certViewer.hidden = true;
+        certViewer.classList.remove('is-closing');
+        if (certViewerMedal) certViewerMedal.classList.remove('is-active');
+        root.classList.remove('cert-viewer-open');
+        var back = certViewerReturn;
+        certViewerReturn = null;
+        if (back && typeof back.focus === 'function') back.focus({ preventScroll: true });
+      }, reduceMotion.matches ? 0 : 300);
+    }
+
+    if (certViewer && certViewerMedal) {
+      Array.prototype.slice.call(certViewer.querySelectorAll('[data-cert-viewer-close]')).forEach(function (el) {
+        el.addEventListener('click', function () {
+          certCloseViewer();
+        });
+      });
+
+      certViewerMedal.addEventListener('click', function () {
+        certCloseViewer();
+      });
+
+      certViewerMedal.addEventListener('pointerdown', function (event) {
+        certViewerPointerId = event.pointerId;
+      });
+
+      certViewerMedal.addEventListener('pointermove', function (event) {
+        if (reduceMotion.matches || !certViewerOpen) return;
+        if (event.pointerType === 'mouse' || certViewerPointerId === event.pointerId) {
+          certViewerMedal.classList.add('is-tracking');
+          certTilt(certViewerMedal, event.clientX, event.clientY);
+        }
+      });
+
+      function certViewerRelease(event) {
+        if (event && event.pointerId !== certViewerPointerId) return;
+        certViewerPointerId = null;
+        if (event && event.pointerType === 'mouse') return;
+        certResetTilt(certViewerMedal);
+      }
+
+      certViewerMedal.addEventListener('pointerup', certViewerRelease);
+
+      certViewerMedal.addEventListener('pointercancel', certViewerRelease);
+
+      certViewerMedal.addEventListener('pointerleave', function (event) {
+        if (event.pointerType !== 'mouse') return;
+        certResetTilt(certViewerMedal);
+      });
+
+      certViewerMedal.addEventListener('keydown', function (event) {
+        if (!certViewerOpen || reduceMotion.matches) return;
+
+        var coin = certViewerMedal.querySelector('.cert-coin');
+        if (!coin) return;
+
+        var ry = parseFloat(coin.style.getPropertyValue('--ry')) || 0;
+        var rx = parseFloat(coin.style.getPropertyValue('--rx')) || 0;
+        var used = true;
+
+        if (event.key === 'ArrowLeft') {
+          ry = Math.max(-13, ry - 4);
+        } else if (event.key === 'ArrowRight') {
+          ry = Math.min(13, ry + 4);
+        } else if (event.key === 'ArrowUp') {
+          rx = Math.max(-9, rx - 3);
+        } else if (event.key === 'ArrowDown') {
+          rx = Math.min(9, rx + 3);
+        } else {
+          used = false;
+        }
+
+        if (!used) return;
+        event.preventDefault();
+
+        certViewerMedal.classList.add('is-tracking');
+        coin.style.setProperty('--ry', ry.toFixed(2));
+        coin.style.setProperty('--rx', rx.toFixed(2));
+        certViewerMedal.style.setProperty('--sx', ((Math.max(-1, Math.min(1, ry / 13)) * 0.5 + 0.5) * 100).toFixed(1) + '%');
+        certViewerMedal.style.setProperty('--sy', ((Math.max(-1, Math.min(1, rx / 9)) * 0.5 + 0.5) * 100).toFixed(1) + '%');
+
+        if (certViewerTiltTimer) window.clearTimeout(certViewerTiltTimer);
+        certViewerTiltTimer = window.setTimeout(function () {
+          certViewerTiltTimer = null;
+          if (!certViewerOpen) return;
+          certResetTilt(certViewerMedal);
+        }, 1100);
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (!certViewerOpen) return;
+
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          certCloseViewer();
+          return;
+        }
+
+        if (event.key === 'Tab') {
+          var focusables = [certViewerMedal, certViewerClose].filter(Boolean);
+          if (!focusables.length) {
+            event.preventDefault();
+            return;
+          }
+
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
+          var active = document.activeElement;
+
+          if (!certViewer.contains(active)) {
+            event.preventDefault();
+            first.focus();
+          } else if (event.shiftKey && active === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && active === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+    }
 
     certSetCurrent(0, false);
   }

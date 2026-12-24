@@ -1756,8 +1756,8 @@ html[data-theme="light"] .forma-art .logo-light {
 }
 
 .cert-carousel {
-  --slide-w: min(100%, 620px);
-  --cert-gap: clamp(18px, 3vw, 40px);
+  --slide-w: min(100%, 420px);
+  --cert-gap: clamp(16px, 2.6vw, 34px);
   position: relative;
   padding: clamp(22px, 3.4vw, 40px) 0 clamp(18px, 2.2vw, 24px);
   overflow: hidden;
@@ -1775,7 +1775,7 @@ html[data-theme="light"] .cert-carousel {
 }
 
 .cert-carousel[data-count="1"] {
-  --slide-w: min(100%, 720px);
+  --slide-w: min(100%, 560px);
 }
 
 .cert-track {
@@ -1903,6 +1903,12 @@ html[data-theme="light"] .cert-medal::before {
 
 .cert-medal.is-tracking .cert-coin {
   transition: transform 80ms linear;
+}
+
+@media (hover: hover) {
+  .cert-medal:hover .cert-coin {
+    --lift: -4px;
+  }
 }
 
 .cert-thick {
@@ -2196,12 +2202,12 @@ html[data-theme="light"] .cert-dot[aria-current="true"]::before {
   }
 
   .cert-carousel[data-count="1"] .cert-track {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 32px;
+    padding-right: 32px;
   }
 
   .cert-carousel[data-count]:not([data-count="1"]) {
-    --slide-w: 82%;
+    --slide-w: 75%;
   }
 
   .cert-track {
@@ -2240,8 +2246,231 @@ html[data-theme="light"] .cert-dot[aria-current="true"]::before {
   }
 }
 
+/* Certifications: expanded badge view */
+
+html.cert-viewer-open {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.cert-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow-y: auto;
+  padding: 72px clamp(16px, 4vw, 48px) clamp(20px, 4vh, 36px);
+}
+
+.cert-viewer[hidden] {
+  display: none;
+}
+
+.cert-viewer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+}
+
+html[data-theme="light"] .cert-viewer-backdrop {
+  background: rgba(245, 246, 247, 0.66);
+}
+
+.cert-viewer.is-open .cert-viewer-backdrop {
+  opacity: 1;
+}
+
+.cert-viewer-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(14px, 3vh, 32px);
+  min-height: 100%;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  transition: transform 320ms var(--ease-motion-out), opacity 240ms var(--ease);
+}
+
+.cert-viewer.is-open .cert-viewer-stage {
+  opacity: 1;
+  transform: none;
+}
+
+.cert-viewer-medal {
+  width: min(86vw, 760px, max(220px, calc((100vh - 300px) * 1.467)));
+  width: min(86vw, 760px, max(220px, calc((100svh - 300px) * 1.467)));
+  flex: 0 0 auto;
+  perspective: 1600px;
+  touch-action: none;
+  cursor: zoom-out;
+  pointer-events: auto;
+}
+
+.cert-viewer-medal.is-active .cert-coin {
+  --lift: -16px;
+  --depth: 48px;
+}
+
+.cert-viewer-medal.is-active .cert-float {
+  animation: cert-float 7.5s ease-in-out infinite;
+  animation-delay: 0s;
+}
+
+.cert-viewer-medal.is-active.is-tracking .cert-float {
+  animation: none;
+}
+
+.cert-viewer-medal.is-active::before {
+  transform: translateY(20px) scale(0.8);
+  opacity: 0.7;
+}
+
+.cert-viewer-medal:focus-visible .cert-face {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 5px;
+}
+
+.cert-viewer-info {
+  width: min(100%, 760px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(16px, 3vw, 44px);
+  align-items: end;
+  padding: clamp(16px, 2vw, 22px) clamp(18px, 2.4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface-glass);
+  box-shadow: 0 24px 64px rgba(4, 6, 10, 0.42);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+  pointer-events: auto;
+  transition: background-color 280ms var(--ease), border-color 280ms var(--ease);
+}
+
+html[data-theme="light"] .cert-viewer-info {
+  box-shadow: 0 24px 64px rgba(15, 17, 21, 0.16), 0 2px 6px rgba(15, 17, 21, 0.05);
+}
+
+.cert-viewer-copy {
+  min-width: 0;
+}
+
+.cert-viewer-info .mini-label {
+  margin-bottom: 10px;
+}
+
+.cert-viewer-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+
+.cert-viewer-desc {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.cert-viewer-meta {
+  gap: 10px 28px;
+}
+
+.cert-viewer-meta dd {
+  font-size: 14px;
+}
+
+.cert-viewer-close {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: clamp(14px, 3vw, 28px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-glass);
+  box-shadow: var(--nav-shadow);
+  color: var(--text);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  transition: transform 150ms var(--ease-standard), background-color 150ms var(--ease-standard), border-color 150ms var(--ease-standard), opacity 200ms var(--ease);
+  opacity: 0;
+}
+
+.cert-viewer.is-open .cert-viewer-close {
+  opacity: 1;
+}
+
+.cert-viewer-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cert-viewer-close:hover {
+  background: var(--surface);
+  border-color: var(--accent-fill);
+  transform: scale(1.04);
+}
+
+.cert-viewer-close:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 760px) {
+  .cert-viewer {
+    padding: 64px 14px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .cert-viewer-medal {
+    width: min(88vw, 420px, max(200px, calc((100svh - 330px) * 1.467)));
+  }
+
+  .cert-viewer-info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 16px 16px 18px;
+    border-radius: 20px;
+  }
+
+  .cert-viewer-info .mini-label {
+    margin-bottom: 8px;
+  }
+
+  .cert-viewer-title {
+    font-size: clamp(1.35rem, 5.6vw, 1.7rem);
+  }
+
+  .cert-viewer-desc {
+    font-size: 14.5px;
+  }
+
+  .cert-viewer-meta {
+    gap: 10px 28px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cert-float {
+  .cert-float,
+  .cert-viewer-medal.is-active .cert-float {
     animation: none;
   }
 
@@ -2250,7 +2479,8 @@ html[data-theme="light"] .cert-dot[aria-current="true"]::before {
     transition: none;
   }
 
-  .cert-medal.is-active .cert-coin {
+  .cert-medal.is-active .cert-coin,
+  .cert-viewer-medal.is-active .cert-coin {
     --lift: 0px;
     --depth: 0px;
     transform: none;
@@ -2260,7 +2490,10 @@ html[data-theme="light"] .cert-dot[aria-current="true"]::before {
   .cert-slide,
   .cert-shine,
   .cert-arrow,
-  .cert-dot::before {
+  .cert-dot::before,
+  .cert-viewer-backdrop,
+  .cert-viewer-stage,
+  .cert-viewer-close {
     transition: none;
   }
 }
