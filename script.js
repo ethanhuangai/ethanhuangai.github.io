@@ -393,12 +393,6 @@
     var certDots = certCarousel.querySelector('[data-cert-dots]');
     var certPrev = certCarousel.querySelector('[data-cert-prev]');
     var certNext = certCarousel.querySelector('[data-cert-next]');
-    var certInfo = document.querySelector('[data-cert-info]');
-    var certIssuerEl = certInfo ? certInfo.querySelector('[data-cert-issuer]') : null;
-    var certTitleEl = certInfo ? certInfo.querySelector('[data-cert-title]') : null;
-    var certDescEl = certInfo ? certInfo.querySelector('[data-cert-desc]') : null;
-    var certDateEl = certInfo ? certInfo.querySelector('[data-cert-date]') : null;
-    var certFormatEl = certInfo ? certInfo.querySelector('[data-cert-format]') : null;
 
     var certViewer = document.getElementById('cert-viewer');
     var certViewerMedal = certViewer ? certViewer.querySelector('[data-cert-viewer-medal]') : null;
@@ -427,20 +421,6 @@
         return word.charAt(0);
       }).join('').slice(0, 3).toUpperCase();
       return letters || 'CA';
-    }
-
-    function certPaintInfo(slide) {
-      if (!slide || !certInfo) return;
-      var item = slide.item;
-      if (certIssuerEl) certIssuerEl.textContent = item.issuer || '';
-      if (certTitleEl) certTitleEl.textContent = item.title || '';
-      if (certDescEl) certDescEl.textContent = item.description || '';
-      if (certDateEl) certDateEl.textContent = item.date || '';
-      if (certFormatEl) {
-        certFormatEl.textContent = item.format || '';
-        var formatWrap = certFormatEl.parentNode;
-        if (formatWrap && formatWrap.tagName === 'DIV') formatWrap.hidden = !item.format;
-      }
     }
 
     function certAlt(item) {
@@ -532,7 +512,6 @@
     function certSetCurrent(index, animate) {
       if (!certSlides.length) return;
       index = Math.max(0, Math.min(certSlides.length - 1, index));
-      var changed = index !== certCurrent;
       certCurrent = index;
 
       certSlides.forEach(function (slide, i) {
@@ -551,8 +530,6 @@
 
       if (certPrev) certPrev.disabled = index === 0;
       if (certNext) certNext.disabled = index === certSlides.length - 1;
-
-      if (changed) certPaintInfo(certSlides[index]);
 
       if (animate && certTrack) {
         var slide = certSlides[index].el;
