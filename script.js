@@ -218,6 +218,106 @@
     });
   }
 
+  /* Screenshot lightbox: large view, soft fade and scale, Escape and click close */
+
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightbox-img');
+  var lightboxCaption = document.getElementById('lightbox-caption');
+  var lightboxClose = lightbox ? lightbox.querySelector('.lightbox-close') : null;
+  var lightboxTriggers = Array.prototype.slice.call(document.querySelectorAll('[data-lightbox]'));
+  var lightboxOpen = false;
+  var lightboxTimer = null;
+  var lightboxReturnFocus = null;
+
+  function openLightbox(trigger) {
+    var img = trigger.querySelector('img');
+    if (!lightbox || !lightboxImg || !img) return;
+
+    if (lightboxTimer) {
+      window.clearTimeout(lightboxTimer);
+      lightboxTimer = null;
+    }
+
+    lightboxReturnFocus = trigger;
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt || '';
+    lightboxCaption.textContent = trigger.getAttribute('data-caption') || '';
+
+    lightbox.removeAttribute('data-state');
+    lightbox.hidden = false;
+    lightboxOpen = true;
+    root.classList.add('lightbox-open');
+
+    if (lightboxClose) lightboxClose.focus({ preventScroll: true });
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden || !lightboxOpen) return;
+    if (lightbox.getAttribute('data-state') === 'closing') return;
+
+    lightboxOpen = false;
+    lightbox.setAttribute('data-state', 'closing');
+
+    lightboxTimer = window.setTimeout(function () {
+      lightbox.hidden = true;
+      lightbox.removeAttribute('data-state');
+      root.classList.remove('lightbox-open');
+      lightboxTimer = null;
+
+      if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === 'function') {
+        lightboxReturnFocus.focus({ preventScroll: true });
+      }
+      lightboxReturnFocus = null;
+    }, reduceMotion.matches ? 100 : 170);
+  }
+
+  if (lightbox) {
+    lightboxTriggers.forEach(function (trigger) {
+      trigger.addEventListener('click', function () {
+        openLightbox(trigger);
+      });
+    });
+
+    Array.prototype.slice.call(lightbox.querySelectorAll('[data-lightbox-close]')).forEach(function (el) {
+      el.addEventListener('click', function () {
+        closeLightbox();
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (lightbox.hidden) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeLightbox();
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        var focusables = Array.prototype.slice.call(lightbox.querySelectorAll('button'));
+        if (!focusables.length) {
+          event.preventDefault();
+          return;
+        }
+
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        var active = document.activeElement;
+
+        if (!lightbox.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && active === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+
   /* Pointer-aware tilt and light on work cards, desktop pointers only */
 
   if (finePointer.matches) {

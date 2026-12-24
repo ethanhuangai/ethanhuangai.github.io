@@ -25,7 +25,7 @@
       } catch (error) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -224,16 +224,22 @@
               <div class="work-main">
                 <div class="work-visual">
                   <figure class="shot shot--hero">
-                    <img src="assets/folio-default-dark.png" alt="Folio in Default Dark, showing a Daily Plan note, tasks and the AI helper panel" width="1440" height="900" loading="lazy">
+                    <button class="shot-btn" type="button" data-lightbox data-caption="Default Dark · Daily Plan" aria-label="Open Default Dark screenshot in large view">
+                      <img src="assets/folio-default-dark.png" alt="Folio in Default Dark, showing a Daily Plan note, tasks and the AI helper panel" width="1440" height="900" loading="lazy">
+                    </button>
                     <figcaption>Default Dark · Daily Plan</figcaption>
                   </figure>
                   <div class="shot-row">
                     <figure class="shot shot--thumb">
-                      <img src="assets/folio-default-light.png" alt="Folio in Default Light, showing the same Daily Plan note and AI helper panel" width="1440" height="900" loading="lazy">
+                      <button class="shot-btn" type="button" data-lightbox data-caption="Default Light" aria-label="Open Default Light screenshot in large view">
+                        <img src="assets/folio-default-light.png" alt="Folio in Default Light, showing the same Daily Plan note and AI helper panel" width="1440" height="900" loading="lazy">
+                      </button>
                       <figcaption>Default Light</figcaption>
                     </figure>
                     <figure class="shot shot--thumb">
-                      <img src="assets/folio-todo-list.png" alt="Folio to-do list in the Inbox note with a blue progress line and checked tasks" width="1440" height="900" loading="lazy">
+                      <button class="shot-btn" type="button" data-lightbox data-caption="To-do list" aria-label="Open To-do list screenshot in large view">
+                        <img src="assets/folio-todo-list.png" alt="Folio to-do list in the Inbox note with a blue progress line and checked tasks" width="1440" height="900" loading="lazy">
+                      </button>
                       <figcaption>To-do list</figcaption>
                     </figure>
                   </div>
@@ -295,12 +301,16 @@
               <div class="work-main">
                 <div class="work-visual">
                   <figure class="shot shot--hero">
-                    <img src="assets/shots/forma-studio-dark.png" alt="Forma Studio chat view in dark theme with a sample conversation, the Forma dot logo and the message composer" width="1440" height="900" loading="lazy">
+                    <button class="shot-btn" type="button" data-lightbox data-caption="Dark theme · Chat view" aria-label="Open Dark theme screenshot in large view">
+                      <img src="assets/shots/forma-studio-dark.png" alt="Forma Studio chat view in dark theme with a sample conversation, the Forma dot logo and the message composer" width="1440" height="900" loading="lazy">
+                    </button>
                     <figcaption>Dark theme · Chat view</figcaption>
                   </figure>
-                  <div class="shot-row">
-                    <figure class="shot shot--thumb">
-                      <img src="assets/shots/forma-studio-light.png" alt="Forma Studio chat view in light theme with the same sample conversation" width="1440" height="900" loading="lazy">
+                  <div class="shot-pair">
+                    <figure class="shot-pair-shot">
+                      <button class="shot-btn" type="button" data-lightbox data-caption="Light theme" aria-label="Open Light theme screenshot in large view">
+                        <img src="assets/shots/forma-studio-light.png" alt="Forma Studio chat view in light theme with the same sample conversation" width="1440" height="900" loading="lazy">
+                      </button>
                       <figcaption>Light theme</figcaption>
                     </figure>
                     <div class="detail-tile">
@@ -403,9 +413,22 @@
         </div>
       </div>
 
-      <p class="footer-updated">Last Updated: December 23, 2026</p>
+      <p class="footer-updated">Last Updated: December 24, 2026</p>
     </div>
   </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <figure class="lightbox-stage">
+      <button class="lightbox-media" type="button" data-lightbox-close aria-label="Close screenshot preview">
+        <img class="lightbox-img" id="lightbox-img" src="assets/folio-default-dark.png" alt="" width="1440" height="900">
+      </button>
+      <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
+    </figure>
+    <button class="lightbox-close" type="button" data-lightbox-close aria-label="Close screenshot preview">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+    </button>
+  </div>
 
   <script src="script.js" defer></script>
 </body>
