@@ -23,11 +23,47 @@
         var saved = localStorage.getItem('eh-theme');
         if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
       } catch (error) {}
+
+      var reduce = false;
+      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) {}
+      var intro = false;
+      if (!reduce) {
+        try { intro = sessionStorage.getItem('eh-intro') !== '1'; } catch (error) { intro = false; }
+      }
+      if (intro) {
+        root.classList.add('loader-on');
+        try { sessionStorage.setItem('eh-intro', '1'); } catch (error) {}
+        window.setTimeout(function () {
+          root.classList.remove('loader-on');
+          root.classList.remove('loader-reveal');
+        }, 2000);
+      }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-panel loader-panel--top"></div>
+    <div class="loader-panel loader-panel--bottom"></div>
+    <div class="loader-glow"></div>
+    <div class="loader-mark-wrap">
+      <svg class="loader-mark" viewBox="168 138 504 524" width="504" height="524" focusable="false" aria-hidden="true">
+        <defs>
+          <linearGradient id="loaderBlue" x1="522" y1="232" x2="624" y2="232" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#93A9FF"/>
+            <stop offset="0.5" stop-color="#5B7CFA"/>
+            <stop offset="1" stop-color="#3653E6"/>
+          </linearGradient>
+        </defs>
+        <path class="loader-block" fill="#F5F6F7" d="M 262 270 H 400 L 550 420 V 558 A 72 72 0 0 1 478 630 H 262 A 72 72 0 0 1 190 558 V 342 A 72 72 0 0 1 262 270 Z"/>
+        <g transform="rotate(45 573 232)">
+          <rect class="loader-step" x="522" y="181" width="102" height="102" rx="18" fill="url(#loaderBlue)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header" id="site-header">
