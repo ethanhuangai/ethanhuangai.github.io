@@ -367,4 +367,368 @@
       });
     });
   }
+
+  /* Certifications: badge data, the scroll-snap row and the 3D medal */
+
+  /* To add a badge, copy one entry below and fill in each field. Leave image as "" until the file is ready: the badge then shows a quiet placeholder. */
+  var certifications = [
+    {
+      title: 'Building effective human-agent teams (beta)',
+      issuer: 'Claude Academy',
+      date: 'December 24, 2026',
+      format: 'Course completion badge',
+      description: 'A Claude Academy course on how people and agents work together.',
+      image: 'assets/claude-academy-badge.png',
+      width: 1200,
+      height: 818,
+      alt: 'Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026'
+    }
+  ];
+
+  var certCarousel = document.querySelector('[data-certs]');
+
+  if (certCarousel) {
+    var certTrack = certCarousel.querySelector('[data-cert-track]');
+    var certControls = certCarousel.querySelector('[data-cert-controls]');
+    var certDots = certCarousel.querySelector('[data-cert-dots]');
+    var certPrev = certCarousel.querySelector('[data-cert-prev]');
+    var certNext = certCarousel.querySelector('[data-cert-next]');
+    var certInfo = document.querySelector('[data-cert-info]');
+    var certIssuerEl = certInfo ? certInfo.querySelector('[data-cert-issuer]') : null;
+    var certTitleEl = certInfo ? certInfo.querySelector('[data-cert-title]') : null;
+    var certDescEl = certInfo ? certInfo.querySelector('[data-cert-desc]') : null;
+    var certDateEl = certInfo ? certInfo.querySelector('[data-cert-date]') : null;
+    var certFormatEl = certInfo ? certInfo.querySelector('[data-cert-format]') : null;
+    var certSlides = [];
+    var certCurrent = -1;
+    var certActive = null;
+    var certScrollFrame = null;
+    var certSettleTimer = null;
+    var certTotal = certifications.length;
+
+    function certInitials(name) {
+      var letters = String(name || '').split(/\s+/).filter(Boolean).map(function (word) {
+        return word.charAt(0);
+      }).join('').slice(0, 3).toUpperCase();
+      return letters || 'CA';
+    }
+
+    function certPaintInfo(slide) {
+      if (!slide || !certInfo) return;
+      var item = slide.item;
+      if (certIssuerEl) certIssuerEl.textContent = item.issuer || '';
+      if (certTitleEl) certTitleEl.textContent = item.title || '';
+      if (certDescEl) certDescEl.textContent = item.description || '';
+      if (certDateEl) certDateEl.textContent = item.date || '';
+      if (certFormatEl) {
+        certFormatEl.textContent = item.format || '';
+        var formatWrap = certFormatEl.parentNode;
+        if (formatWrap && formatWrap.tagName === 'DIV') formatWrap.hidden = !item.format;
+      }
+    }
+
+    function certClear(medal) {
+      if (!medal) return;
+      var coin = medal.querySelector('.cert-coin');
+      medal.classList.remove('is-active', 'is-tracking');
+      medal.setAttribute('aria-pressed', 'false');
+      if (coin) {
+        coin.style.setProperty('--rx', '0');
+        coin.style.setProperty('--ry', '0');
+      }
+      medal.style.setProperty('--sx', '50%');
+      medal.style.setProperty('--sy', '30%');
+      if (certActive === medal) certActive = null;
+    }
+
+    function certActivate(medal) {
+      if (certActive && certActive !== medal) certClear(certActive);
+      certActive = medal;
+      medal.classList.add('is-active');
+      medal.setAttribute('aria-pressed', 'true');
+    }
+
+    function certTilt(medal, clientX, clientY) {
+      var coin = medal.querySelector('.cert-coin');
+      if (!coin) return;
+      var rect = medal.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var x = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width - 0.5) * 2));
+      var y = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height - 0.5) * 2));
+      coin.style.setProperty('--ry', (x * 13).toFixed(2));
+      coin.style.setProperty('--rx', (y * 9).toFixed(2));
+      medal.style.setProperty('--sx', ((x * 0.5 + 0.5) * 100).toFixed(1) + '%');
+      medal.style.setProperty('--sy', ((y * 0.5 + 0.5) * 100).toFixed(1) + '%');
+    }
+
+    function certNearest() {
+      if (!certTrack || !certSlides.length) return 0;
+      var center = certTrack.scrollLeft + certTrack.clientWidth / 2;
+      var best = 0;
+      var bestDist = Infinity;
+      certSlides.forEach(function (slide, index) {
+        var mid = slide.el.offsetLeft + slide.el.offsetWidth / 2;
+        var dist = Math.abs(mid - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = index;
+        }
+      });
+      return best;
+    }
+
+    function certSetCurrent(index, animate) {
+      if (!certSlides.length) return;
+      index = Math.max(0, Math.min(certSlides.length - 1, index));
+      var changed = index !== certCurrent;
+      certCurrent = index;
+
+      certSlides.forEach(function (slide, i) {
+        slide.el.classList.toggle('is-current', i === index);
+      });
+
+      if (certDots) {
+        Array.prototype.slice.call(certDots.children).forEach(function (dot, i) {
+          if (i === index) {
+            dot.setAttribute('aria-current', 'true');
+          } else {
+            dot.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      if (certPrev) certPrev.disabled = index === 0;
+      if (certNext) certNext.disabled = index === certSlides.length - 1;
+
+      if (changed) {
+        if (certActive) certClear(certActive);
+        certPaintInfo(certSlides[index]);
+      }
+
+      if (animate && certTrack) {
+        var slide = certSlides[index].el;
+        var left = slide.offsetLeft - (certTrack.clientWidth - slide.offsetWidth) / 2;
+        if (reduceMotion.matches) {
+          certTrack.scrollLeft = left;
+        } else {
+          try {
+            certTrack.scrollTo({ left: left, behavior: 'smooth' });
+          } catch (error) {
+            certTrack.scrollLeft = left;
+          }
+        }
+      }
+    }
+
+    if (certTrack) {
+      certifications.forEach(function (item, index) {
+        var alt = item.alt || ((item.title || 'Certification') + ', ' + (item.issuer || ''));
+        var slide = document.createElement('li');
+        slide.className = 'cert-slide';
+        slide.style.setProperty('--i', String(index));
+        slide.setAttribute('role', 'listitem');
+        slide.setAttribute('aria-label', 'Badge ' + (index + 1) + ' of ' + certTotal);
+
+        var medal = document.createElement('button');
+        medal.className = 'cert-medal';
+        medal.type = 'button';
+        medal.setAttribute('aria-pressed', 'false');
+
+        var floater = document.createElement('span');
+        floater.className = 'cert-float';
+        var coin = document.createElement('span');
+        coin.className = 'cert-coin';
+        var thick = document.createElement('span');
+        thick.className = 'cert-thick';
+        thick.setAttribute('aria-hidden', 'true');
+        var face = document.createElement('span');
+        face.className = 'cert-face';
+
+        if (item.image) {
+          var img = document.createElement('img');
+          img.src = item.image;
+          img.alt = alt;
+          if (item.width) img.width = item.width;
+          if (item.height) img.height = item.height;
+          img.loading = index === 0 ? 'eager' : 'lazy';
+          img.decoding = 'async';
+          img.draggable = false;
+          face.appendChild(img);
+        } else {
+          face.classList.add('cert-face--empty');
+          var placeholder = document.createElement('span');
+          placeholder.className = 'cert-placeholder';
+          placeholder.setAttribute('role', 'img');
+          placeholder.setAttribute('aria-label', alt);
+          var mark = document.createElement('span');
+          mark.className = 'cert-placeholder-mark';
+          mark.setAttribute('aria-hidden', 'true');
+          mark.textContent = certInitials(item.issuer);
+          var markName = document.createElement('span');
+          markName.className = 'cert-placeholder-name';
+          markName.setAttribute('aria-hidden', 'true');
+          markName.textContent = item.issuer || 'Certification';
+          placeholder.appendChild(mark);
+          placeholder.appendChild(markName);
+          face.appendChild(placeholder);
+        }
+
+        var shine = document.createElement('span');
+        shine.className = 'cert-shine';
+        shine.setAttribute('aria-hidden', 'true');
+        face.appendChild(shine);
+
+        coin.appendChild(thick);
+        coin.appendChild(face);
+        floater.appendChild(coin);
+        medal.appendChild(floater);
+        slide.appendChild(medal);
+        certTrack.appendChild(slide);
+
+        var info = { el: slide, medal: medal, coin: coin, item: item, index: index };
+        certSlides.push(info);
+
+        (function (slideInfo) {
+          var medalEl = slideInfo.medal;
+          var coinEl = slideInfo.coin;
+          var pointerId = null;
+          var ignoreLeaveUntil = 0;
+
+          medalEl.addEventListener('click', function () {
+            if (certCurrent !== slideInfo.index) {
+              // A peeked badge: bring the row to it and keep it active while the row moves under the pointer.
+              certSetCurrent(slideInfo.index, true);
+              ignoreLeaveUntil = Date.now() + (reduceMotion.matches ? 0 : 700);
+              certActivate(medalEl);
+              return;
+            }
+
+            if (medalEl.classList.contains('is-active')) {
+              certClear(medalEl);
+            } else {
+              certActivate(medalEl);
+            }
+          });
+
+          medalEl.addEventListener('pointerdown', function (event) {
+            pointerId = event.pointerId;
+          });
+
+          medalEl.addEventListener('pointermove', function (event) {
+            if (reduceMotion.matches || !medalEl.classList.contains('is-active')) return;
+
+            if (event.pointerType === 'mouse') {
+              medalEl.classList.add('is-tracking');
+              certTilt(medalEl, event.clientX, event.clientY);
+            } else if (pointerId === event.pointerId) {
+              medalEl.classList.add('is-tracking');
+              certTilt(medalEl, event.clientX, event.clientY);
+            }
+          });
+
+          function releaseTilt(event) {
+            if (event && event.pointerId !== pointerId) return;
+            pointerId = null;
+            if (event && event.pointerType === 'mouse') return;
+            medalEl.classList.remove('is-tracking');
+            coinEl.style.setProperty('--rx', '0');
+            coinEl.style.setProperty('--ry', '0');
+            medalEl.style.setProperty('--sx', '50%');
+            medalEl.style.setProperty('--sy', '30%');
+          }
+
+          medalEl.addEventListener('pointerup', releaseTilt);
+
+          medalEl.addEventListener('pointercancel', function (event) {
+            releaseTilt(event);
+            if (medalEl.classList.contains('is-active')) certClear(medalEl);
+          });
+
+          medalEl.addEventListener('pointerleave', function (event) {
+            if (event.pointerType !== 'mouse') return;
+            if (Date.now() < ignoreLeaveUntil) return;
+            certClear(medalEl);
+          });
+
+          medalEl.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && medalEl.classList.contains('is-active')) {
+              certClear(medalEl);
+              return;
+            }
+
+            if (!medalEl.classList.contains('is-active') || reduceMotion.matches) return;
+
+            var ry = parseFloat(coinEl.style.getPropertyValue('--ry')) || 0;
+            var rx = parseFloat(coinEl.style.getPropertyValue('--rx')) || 0;
+
+            if (event.key === 'ArrowLeft') {
+              coinEl.style.setProperty('--ry', String(Math.max(-13, ry - 4)));
+              event.preventDefault();
+            } else if (event.key === 'ArrowRight') {
+              coinEl.style.setProperty('--ry', String(Math.min(13, ry + 4)));
+              event.preventDefault();
+            } else if (event.key === 'ArrowUp') {
+              coinEl.style.setProperty('--rx', String(Math.max(-9, rx - 3)));
+              event.preventDefault();
+            } else if (event.key === 'ArrowDown') {
+              coinEl.style.setProperty('--rx', String(Math.min(9, rx + 3)));
+              event.preventDefault();
+            }
+          });
+
+          medalEl.addEventListener('blur', function () {
+            if (medalEl.classList.contains('is-active')) certClear(medalEl);
+          });
+        })(info);
+      });
+    }
+
+    if (certDots && certTotal > 1) {
+      certifications.forEach(function (item, index) {
+        var dot = document.createElement('button');
+        dot.className = 'cert-dot';
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Show badge ' + (index + 1) + ': ' + (item.title || ''));
+        dot.addEventListener('click', function () {
+          certSetCurrent(index, true);
+        });
+        certDots.appendChild(dot);
+      });
+    }
+
+    if (certControls) certControls.hidden = certTotal <= 1;
+    certCarousel.setAttribute('data-count', String(certTotal));
+
+    if (certPrev) {
+      certPrev.addEventListener('click', function () {
+        certSetCurrent(certCurrent - 1, true);
+      });
+    }
+
+    if (certNext) {
+      certNext.addEventListener('click', function () {
+        certSetCurrent(certCurrent + 1, true);
+      });
+    }
+
+    if (certTrack) {
+      certTrack.addEventListener('scroll', function () {
+        if (certScrollFrame) return;
+        certScrollFrame = window.requestAnimationFrame(function () {
+          certScrollFrame = null;
+          if (certSettleTimer) window.clearTimeout(certSettleTimer);
+          certSettleTimer = window.setTimeout(function () {
+            certSettleTimer = null;
+            certSetCurrent(certNearest(), false);
+          }, 90);
+        });
+      }, { passive: true });
+    }
+
+    window.addEventListener('resize', function () {
+      certSetCurrent(certNearest(), false);
+    });
+
+    certSetCurrent(0, false);
+  }
 })();

@@ -244,7 +244,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -628,21 +628,40 @@
           <h2 class="section-title" id="certs-title">Course complete.<br><em>Still learning.</em></h2>
         </header>
 
-        <article class="cert-card reveal" style="--delay: 80ms">
-          <figure class="cert-badge">
-            <img src="assets/claude-academy-badge.png" alt="Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026" width="1200" height="818" loading="lazy">
-          </figure>
+        <div class="cert-carousel reveal" data-certs data-count="1" style="--delay: 80ms">
+          <ul class="cert-track" data-cert-track role="list" aria-label="Certification badges"></ul>
 
-          <div class="cert-copy">
-            <p class="mini-label">Claude Academy</p>
-            <h3 class="cert-title">Building effective human-agent teams (beta)</h3>
-            <p class="cert-note">A Claude Academy course on how people and agents work together.</p>
-            <dl class="cert-meta">
-              <div><dt>Issued</dt><dd>December 24, 2026</dd></div>
-              <div><dt>Format</dt><dd>Course completion badge</dd></div>
-            </dl>
+          <div class="cert-stage-foot">
+            <p class="cert-hint">Click or tap a badge to turn it in your hand.</p>
+            <div class="cert-controls" data-cert-controls hidden>
+              <button class="cert-arrow" type="button" data-cert-prev aria-label="Previous badge">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 4.6 6.8 10l5.4 5.4"></path></svg>
+              </button>
+              <div class="cert-dots" data-cert-dots role="group" aria-label="Choose a badge"></div>
+              <button class="cert-arrow" type="button" data-cert-next aria-label="Next badge">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.8 4.6 13.2 10l-5.4 5.4"></path></svg>
+              </button>
+            </div>
           </div>
-        </article>
+
+          <noscript>
+            <figure class="cert-fallback">
+              <img src="assets/claude-academy-badge.png" alt="Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026" width="1200" height="818">
+            </figure>
+          </noscript>
+        </div>
+
+        <div class="cert-info reveal" data-cert-info aria-live="polite" style="--delay: 140ms">
+          <div class="cert-info-main">
+            <p class="mini-label" data-cert-issuer>Claude Academy</p>
+            <h3 class="cert-title" data-cert-title>Building effective human-agent teams (beta)</h3>
+            <p class="cert-note" data-cert-desc>A Claude Academy course on how people and agents work together.</p>
+          </div>
+          <dl class="cert-meta">
+            <div><dt>Issued</dt><dd data-cert-date>December 24, 2026</dd></div>
+            <div><dt>Format</dt><dd data-cert-format>Course completion badge</dd></div>
+          </dl>
+        </div>
       </div>
     </section>
 
@@ -758,6 +777,6 @@
     })();
   </script>
 
-  <script src="script.js?v=8" defer></script>
+  <script src="script.js?v=9" defer></script>
 </body>
 </html>
