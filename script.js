@@ -50,14 +50,16 @@
     });
   }
 
-  /* Sliding active-section pill in the nav */
+  /* Sliding active-section pill in the nav and the section rail */
 
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-nav]'));
   var navPill = document.querySelector('.nav-pill');
-  var sections = ['about', 'work', 'forma'].map(function (id) {
+  var railLinks = Array.prototype.slice.call(document.querySelectorAll('.section-rail a[data-rail]'));
+  var sections = ['top', 'about', 'work', 'forma', 'footer'].map(function (id) {
     return document.getElementById(id);
   }).filter(Boolean);
   var activeId = '';
+  var railActiveId = '';
 
   function movePill(id) {
     var activeLink = null;
@@ -85,19 +87,39 @@
     navPill.style.transform = 'translateX(' + activeLink.offsetLeft + 'px)';
   }
 
+  function moveRail(id) {
+    railLinks.forEach(function (link) {
+      var on = link.getAttribute('data-rail') === id;
+      link.classList.toggle('is-active', on);
+      if (on) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
   function updateActiveSection() {
     var marker = window.innerHeight * 0.38;
-    var current = '';
+    var current = 'top';
+    var doc = document.documentElement;
 
     sections.forEach(function (section) {
       if (section.getBoundingClientRect().top <= marker) current = section.id;
     });
+
+    if (window.scrollY + window.innerHeight >= doc.scrollHeight - 2) current = 'footer';
 
     if (current !== activeId) {
       activeId = current;
       movePill(activeId);
     } else if (activeId) {
       movePill(activeId);
+    }
+
+    if (current !== railActiveId) {
+      railActiveId = current;
+      moveRail(activeId);
     }
   }
 

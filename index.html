@@ -25,7 +25,7 @@
       } catch (error) {}
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,6 +64,14 @@
       </div>
     </nav>
   </header>
+
+  <nav class="section-rail" aria-label="Section indicator">
+    <a class="rail-link is-active" href="#top" data-rail="top" aria-label="Home" aria-current="location"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" aria-hidden="true">Home</span></a>
+    <a class="rail-link" href="#about" data-rail="about" aria-label="About"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" aria-hidden="true">About</span></a>
+    <a class="rail-link" href="#work" data-rail="work" aria-label="Work"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" aria-hidden="true">Work</span></a>
+    <a class="rail-link" href="#forma" data-rail="forma" aria-label="Forma"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" aria-hidden="true">Forma</span></a>
+    <a class="rail-link" href="#footer" data-rail="footer" aria-label="GitHub"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" aria-hidden="true">GitHub</span></a>
+  </nav>
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
@@ -109,7 +117,7 @@
           </a>
 
           <a class="index-item" href="#forma-studio">
-            <span class="index-mark index-mark--studio"><img class="dot-dark" src="assets/forma-dot-dark.svg" alt="" width="52" height="52"><img class="dot-light" src="assets/forma-dot-light.svg" alt="" width="52" height="52"></span>
+            <span class="index-mark"><img src="assets/forma-studio-logo.svg" alt="" width="52" height="52"></span>
             <span class="index-copy">
               <span class="index-name index-name--studio">Forma <em>Studio</em></span>
               <span class="index-desc">A calm local chat workspace.</span>
@@ -198,9 +206,14 @@
             <div class="work-card-inner">
               <header class="work-top">
                 <div class="product-lockup">
-                  <div class="folio-banner">
-                    <img src="assets/folio-banner.png" alt="Folio Leaves logo and Schibsted Grotesk Bold wordmark" width="1600" height="420">
-                  </div>
+                  <span class="product-mark product-mark--folio" aria-hidden="true">
+                    <img class="dot-dark" src="assets/folio-mark-dark.svg" alt="" width="40" height="40">
+                    <img class="dot-light" src="assets/folio-mark-light.svg" alt="" width="40" height="40">
+                  </span>
+                  <span class="product-name product-name--folio">
+                    <img class="product-wordmark product-wordmark-dark" src="assets/folio-wordmark-dark.png" alt="Folio" width="305" height="118">
+                    <img class="product-wordmark product-wordmark-light" src="assets/folio-wordmark-light.png" alt="Folio" width="305" height="118">
+                  </span>
                 </div>
                 <div class="work-tags">
                   <span class="tag tag--accent">v2.2.0</span>
@@ -267,10 +280,11 @@
             <div class="work-card-inner">
               <header class="work-top">
                 <div class="product-lockup">
-                  <div class="studio-lockup">
-                    <span class="studio-mark" aria-hidden="true"><img class="dot-dark" src="assets/forma-dot-dark.svg" alt="" width="46" height="46"><img class="dot-light" src="assets/forma-dot-light.svg" alt="" width="46" height="46"></span>
-                    <span>Forma <em>Studio</em></span>
-                  </div>
+                  <span class="product-mark" aria-hidden="true">
+                    <img class="dot-dark" src="assets/forma-dot-dark.svg" alt="" width="46" height="46">
+                    <img class="dot-light" src="assets/forma-dot-light.svg" alt="" width="46" height="46">
+                  </span>
+                  <span class="product-name product-name--studio">Forma <em>Studio</em></span>
                 </div>
                 <div class="work-tags">
                   <span class="tag tag--accent">v1.0.0</span>
