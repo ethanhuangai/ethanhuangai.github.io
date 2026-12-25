@@ -425,10 +425,6 @@
 
   if (certCarousel) {
     var certTrack = certCarousel.querySelector('[data-cert-track]');
-    var certControls = certCarousel.querySelector('[data-cert-controls]');
-    var certDots = certCarousel.querySelector('[data-cert-dots]');
-    var certPrev = certCarousel.querySelector('[data-cert-prev]');
-    var certNext = certCarousel.querySelector('[data-cert-next]');
 
     var certViewer = document.getElementById('cert-viewer');
     var certViewerHead = certViewer ? certViewer.querySelector('[data-cert-viewer-head]') : null;
@@ -447,11 +443,11 @@
     var certViewerDateEl = certViewer ? certViewer.querySelector('[data-cert-viewer-date]') : null;
     var certViewerFormatEl = certViewer ? certViewer.querySelector('[data-cert-viewer-format]') : null;
 
-    var certSlides = [];
-    var certCurrent = -1;
-    var certScrollFrame = null;
-    var certSettleTimer = null;
-    var certTotal = academies.length;
+    var certJustDragged = false;
+    var certDrag = null;
+    var certDragTimer = null;
+    var certScrollRail = null;
+    var certScrollThumb = null;
     var certViewerOpen = false;
     var certViewerClosing = false;
     var certViewerTimer = null;
@@ -639,110 +635,57 @@
       medal.style.setProperty('--sy', ((y * 0.5 + 0.5) * 100).toFixed(1) + '%');
     }
 
-    function certNearest() {
-      if (!certTrack || !certSlides.length) return 0;
-      var center = certTrack.scrollLeft + certTrack.clientWidth / 2;
-      var best = 0;
-      var bestDist = Infinity;
-      certSlides.forEach(function (slide, index) {
-        var mid = slide.el.offsetLeft + slide.el.offsetWidth / 2;
-        var dist = Math.abs(mid - center);
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = index;
-        }
-      });
-      return best;
-    }
-
-    function certSetCurrent(index, animate) {
-      if (!certSlides.length) return;
-      index = Math.max(0, Math.min(certSlides.length - 1, index));
-      certCurrent = index;
-
-      certSlides.forEach(function (slide, i) {
-        slide.el.classList.toggle('is-current', i === index);
-      });
-
-      if (certDots) {
-        Array.prototype.slice.call(certDots.children).forEach(function (dot, i) {
-          if (i === index) {
-            dot.setAttribute('aria-current', 'true');
-          } else {
-            dot.removeAttribute('aria-current');
-          }
-        });
-      }
-
-      if (certPrev) certPrev.disabled = index === 0;
-      if (certNext) certNext.disabled = index === certSlides.length - 1;
-
-      if (animate && certTrack) {
-        var slide = certSlides[index].el;
-        var left = slide.offsetLeft - (certTrack.clientWidth - slide.offsetWidth) / 2;
-        if (reduceMotion.matches) {
-          certTrack.scrollLeft = left;
-        } else {
-          try {
-            certTrack.scrollTo({ left: left, behavior: 'smooth' });
-          } catch (error) {
-            certTrack.scrollLeft = left;
-          }
-        }
+    /* Academy cards in the Certifications row: big logo art with a frosted label band.
+       The row is left aligned and scrolls sideways; no arrows or dots. */
+    function certUpdateRowScroll() {
+      if (!certTrack) return;
+      var max = certTrack.scrollWidth - certTrack.clientWidth;
+      var scrollable = max > 4;
+      certCarousel.classList.toggle('is-scrollable', scrollable);
+      certCarousel.classList.toggle('can-scroll-left', certTrack.scrollLeft > 4);
+      certCarousel.classList.toggle('can-scroll-right', certTrack.scrollLeft < max - 4);
+      if (certScrollRail && certScrollThumb) {
+        var widthPct = scrollable ? Math.max((certTrack.clientWidth / certTrack.scrollWidth) * 100, 14) : 100;
+        var leftPct = scrollable ? (certTrack.scrollLeft / max) * (100 - widthPct) : 0;
+        certScrollThumb.style.width = widthPct + '%';
+        certScrollThumb.style.left = leftPct + '%';
       }
     }
 
-    /* Academy cards in the Certifications row: badge art with a frosted label band */
     if (certTrack) {
       academies.forEach(function (academy, index) {
         var badges = academy.badges || [];
-        var hero = badges[0] || {};
         var slide = document.createElement('li');
         slide.className = 'cert-slide';
-        slide.style.setProperty('--i', String(index));
         slide.setAttribute('role', 'listitem');
 
         var folder = document.createElement('button');
         folder.className = 'cert-folder';
         folder.type = 'button';
+        folder.setAttribute('data-academy', academy.id);
         folder.setAttribute('aria-haspopup', 'dialog');
         folder.setAttribute('aria-label', 'Open ' + academy.name + ' folder, ' + certCountLabel(badges.length));
+
+        var inner = document.createElement('span');
+        inner.className = 'cert-folder-inner';
 
         var art = document.createElement('span');
         art.className = 'cert-folder-art';
         art.setAttribute('aria-hidden', 'true');
 
-        if (hero.image) {
-          var artImg = document.createElement('img');
-          artImg.src = hero.image;
-          artImg.alt = '';
-          if (hero.width) artImg.width = hero.width;
-          if (hero.height) artImg.height = hero.height;
-          artImg.draggable = false;
-          artImg.decoding = 'async';
-          artImg.loading = index === 0 ? 'eager' : 'lazy';
-          art.appendChild(artImg);
-
-          var knownRound = certRoundCache[hero.image];
-          if (knownRound === true) {
-            folder.classList.add('is-round');
-          } else if (knownRound === undefined) {
-            certCheckRound(hero.image, function (round) {
-              if (round) folder.classList.add('is-round');
-            });
-          }
+        var mark = document.createElement('span');
+        mark.className = 'cert-folder-mark';
+        var logoHtml = certAcademyLogo(academy);
+        if (logoHtml) {
+          mark.innerHTML = logoHtml;
         } else {
-          art.classList.add('is-empty');
-          art.textContent = certInitials(academy.name);
+          mark.classList.add('is-empty');
+          mark.textContent = certInitials(academy.name);
         }
+        art.appendChild(mark);
 
         var bar = document.createElement('span');
         bar.className = 'cert-folder-bar';
-
-        var logo = document.createElement('span');
-        logo.className = 'cert-folder-logo';
-        logo.setAttribute('aria-hidden', 'true');
-        logo.innerHTML = certAcademyLogo(academy);
 
         var text = document.createElement('span');
         text.className = 'cert-folder-text';
@@ -760,66 +703,78 @@
         openIcon.setAttribute('aria-hidden', 'true');
         openIcon.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 4.6 13.2 10l-5.4 5.4"></path></svg>';
 
-        bar.appendChild(logo);
         bar.appendChild(text);
         bar.appendChild(openIcon);
-        folder.appendChild(art);
-        folder.appendChild(bar);
+        inner.appendChild(art);
+        inner.appendChild(bar);
+        folder.appendChild(inner);
         slide.appendChild(folder);
         certTrack.appendChild(slide);
 
-        certSlides.push({ el: slide, folder: folder, academy: academy, index: index });
-
-        folder.addEventListener('click', function () {
+        folder.addEventListener('click', function (event) {
+          if (certJustDragged) {
+            event.preventDefault();
+            return;
+          }
           certOpenFolder(index, folder);
         });
       });
-    }
 
-    if (certDots && certTotal > 1) {
-      academies.forEach(function (academy, index) {
-        var dot = document.createElement('button');
-        dot.className = 'cert-dot';
-        dot.type = 'button';
-        dot.setAttribute('aria-label', 'Show folder ' + (index + 1) + ': ' + academy.name);
-        dot.addEventListener('click', function () {
-          certSetCurrent(index, true);
-        });
-        certDots.appendChild(dot);
+      /* Slim progress rail under the cards shows position and overflow when the row scrolls. */
+      certScrollRail = document.createElement('span');
+      certScrollRail.className = 'cert-scroll-rail';
+      certScrollRail.setAttribute('aria-hidden', 'true');
+      certScrollThumb = document.createElement('span');
+      certScrollThumb.className = 'cert-scroll-thumb';
+      certScrollRail.appendChild(certScrollThumb);
+      certCarousel.appendChild(certScrollRail);
+
+      certTrack.addEventListener('scroll', certUpdateRowScroll, { passive: true });
+
+      /* Mouse drag scrolls the row on desktop; touch and trackpad scroll natively. */
+      certTrack.addEventListener('pointerdown', function (event) {
+        if (certDrag) return;
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        if (certTrack.scrollWidth - certTrack.clientWidth <= 4) return;
+        certDrag = { id: event.pointerId, x: event.clientX, left: certTrack.scrollLeft, moved: false };
       });
-    }
 
-    if (certControls) certControls.hidden = certTotal <= 1;
-    certCarousel.setAttribute('data-count', String(certTotal));
-
-    if (certPrev) {
-      certPrev.addEventListener('click', function () {
-        certSetCurrent(certCurrent - 1, true);
+      certTrack.addEventListener('pointermove', function (event) {
+        if (!certDrag || event.pointerId !== certDrag.id) return;
+        var dx = event.clientX - certDrag.x;
+        if (!certDrag.moved) {
+          if (Math.abs(dx) < 6) return;
+          certDrag.moved = true;
+          certCarousel.classList.add('is-dragging');
+          try {
+            certTrack.setPointerCapture(event.pointerId);
+          } catch (error) {}
+        }
+        certTrack.scrollLeft = certDrag.left - dx;
+        event.preventDefault();
       });
-    }
 
-    if (certNext) {
-      certNext.addEventListener('click', function () {
-        certSetCurrent(certCurrent + 1, true);
-      });
-    }
+      function certEndDrag(event) {
+        if (!certDrag) return;
+        if (event && event.pointerId !== certDrag.id) return;
+        if (certDrag.moved) {
+          certJustDragged = true;
+          if (certDragTimer) window.clearTimeout(certDragTimer);
+          certDragTimer = window.setTimeout(function () {
+            certDragTimer = null;
+            certJustDragged = false;
+          }, 80);
+        }
+        certCarousel.classList.remove('is-dragging');
+        certDrag = null;
+      }
 
-    if (certTrack) {
-      certTrack.addEventListener('scroll', function () {
-        if (certScrollFrame) return;
-        certScrollFrame = window.requestAnimationFrame(function () {
-          certScrollFrame = null;
-          if (certSettleTimer) window.clearTimeout(certSettleTimer);
-          certSettleTimer = window.setTimeout(function () {
-            certSettleTimer = null;
-            certSetCurrent(certNearest(), false);
-          }, 90);
-        });
-      }, { passive: true });
+      certTrack.addEventListener('pointerup', certEndDrag);
+      certTrack.addEventListener('pointercancel', certEndDrag);
     }
 
     window.addEventListener('resize', function () {
-      certSetCurrent(certNearest(), false);
+      certUpdateRowScroll();
       if (certRowTrack) certRowSetCurrent(certRowNearest(), false);
     });
 
@@ -1097,9 +1052,7 @@
       }
       certViewerClosing = false;
 
-      if (certCurrent !== index) certSetCurrent(index, true);
-
-      certViewerReturn = trigger || (certSlides[index] && certSlides[index].folder) || null;
+      certViewerReturn = trigger || null;
       certOpenAcademyIndex = index;
       certOpenBadgeIndex = -1;
       certPaintFolderHead(academy);
@@ -1280,6 +1233,6 @@
       });
     }
 
-    certSetCurrent(0, false);
+    certUpdateRowScroll();
   }
 })();

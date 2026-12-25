@@ -1749,11 +1749,12 @@ html[data-theme="light"] .forma-art .logo-light {
   display: block;
 }
 
-/* Certifications: academy folder row and 3D medal */
+/* Certifications: academy card row and 3D medal */
 
 .cert-carousel {
-  --slide-w: min(100%, 420px);
-  --cert-gap: clamp(16px, 2.4vw, 32px);
+  --slide-w: min(100%, 440px);
+  --cert-gap: clamp(14px, 2vw, 24px);
+  --cert-pad: clamp(16px, 2.4vw, 28px);
   position: relative;
   padding: clamp(22px, 3.4vw, 40px) 0 clamp(18px, 2.2vw, 24px);
   overflow: hidden;
@@ -1770,20 +1771,15 @@ html[data-theme="light"] .cert-carousel {
   box-shadow: 0 26px 64px rgba(15, 17, 21, 0.07), 0 2px 6px rgba(15, 17, 21, 0.03);
 }
 
-.cert-carousel[data-count="1"] {
-  --slide-w: min(100%, 480px);
-}
-
 .cert-track {
   position: relative;
   display: flex;
   gap: var(--cert-gap);
   margin: 0;
-  padding: 14px calc((100% - var(--slide-w)) / 2) clamp(26px, 3.4vw, 40px);
+  padding: 14px var(--cert-pad) 24px;
   list-style: none;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
@@ -1793,48 +1789,125 @@ html[data-theme="light"] .cert-carousel {
   display: none;
 }
 
+/* Slim progress rail under the cards: shown only when the row overflows. */
+.cert-scroll-rail {
+  display: none;
+  position: absolute;
+  left: var(--cert-pad);
+  right: var(--cert-pad);
+  bottom: 9px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.cert-carousel.is-scrollable .cert-scroll-rail {
+  display: block;
+}
+
+.cert-scroll-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--faint);
+}
+
+/* When more cards sit past the right edge, fade that edge so the row reads as scrollable. */
+.cert-carousel.can-scroll-right .cert-track {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 56px), transparent 100%);
+}
+
+.cert-carousel.can-scroll-left .cert-track {
+  -webkit-mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 56px), transparent 100%);
+}
+
+.cert-carousel.can-scroll-left.can-scroll-right .cert-track {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 48px, #000 calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 48px, #000 calc(100% - 56px), transparent 100%);
+}
+
+.cert-carousel.is-scrollable .cert-track {
+  cursor: grab;
+}
+
+.cert-carousel.is-dragging .cert-track,
+.cert-carousel.is-dragging .cert-folder {
+  cursor: grabbing;
+}
+
 .cert-slide {
   flex: 0 0 var(--slide-w);
   min-width: 0;
-  scroll-snap-align: center;
-  opacity: 0.55;
-  transition: opacity 420ms var(--ease);
 }
 
-.cert-slide.is-current {
-  opacity: 1;
-}
-
-.cert-carousel[data-count="1"] .cert-slide {
-  opacity: 1;
-}
-
-/* Academy card: badge art with a frosted label band at the bottom */
+/* Academy card: big logo art with a frosted label band at the bottom */
 
 .cert-folder {
+  --card-radius: 22px;
+  --mark-color: #A9B8FF;
+  --card-bg:
+    radial-gradient(circle at 50% 36%, rgba(91, 124, 250, 0.26), transparent 58%),
+    linear-gradient(155deg, #1B2338 0%, #131927 54%, #0F131C 100%);
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1200 / 818;
+  aspect-ratio: 3 / 2;
   padding: 0;
-  overflow: hidden;
   border: 0;
-  border-radius: 22px;
-  background: #827DBD;
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.3);
   color: #F5F6F7;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
   transition: transform 360ms var(--ease-motion-out), box-shadow 360ms var(--ease);
 }
 
+/* Each academy tints its card; an academy without a tint keeps the blue default. */
+.cert-folder[data-academy="claude-academy"] {
+  --mark-color: #EAA58A;
+  --card-bg:
+    radial-gradient(circle at 50% 36%, rgba(226, 132, 96, 0.32), transparent 58%),
+    linear-gradient(155deg, #30221C 0%, #1F1814 54%, #141110 100%);
+}
+
+.cert-folder[data-academy="openai-academy"] {
+  --mark-color: #8FE3CE;
+  --card-bg:
+    radial-gradient(circle at 50% 36%, rgba(52, 190, 160, 0.28), transparent 58%),
+    linear-gradient(155deg, #112B27 0%, #0D1E1C 54%, #0B1514 100%);
+}
+
 html[data-theme="light"] .cert-folder {
+  --mark-color: #3653E6;
+  --card-bg:
+    radial-gradient(circle at 50% 36%, rgba(91, 124, 250, 0.2), transparent 58%),
+    linear-gradient(155deg, #EEF1FD 0%, #DFE5FB 54%, #D3DBF8 100%);
   box-shadow: 0 22px 44px rgba(15, 17, 21, 0.14), 0 2px 6px rgba(15, 17, 21, 0.05);
+}
+
+html[data-theme="light"] .cert-folder[data-academy="claude-academy"] {
+  --mark-color: #C2623F;
+  --card-bg:
+    radial-gradient(circle at 50% 36%, rgba(217, 119, 87, 0.24), transparent 58%),
+    linear-gradient(155deg, #FBEFE8 0%, #F4DED2 54%, #ECCCBC 100%);
+}
+
+html[data-theme="light"] .cert-folder[data-academy="openai-academy"] {
+  --mark-color: #0E8C6E;
+  --card-bg:
+    radial-gradient(circle at 50% 36%, rgba(16, 163, 127, 0.2), transparent 58%),
+    linear-gradient(155deg, #E9F7F2 0%, #D7EFE7 54%, #C7E5DB 100%);
 }
 
 .cert-folder:focus-visible {
@@ -1842,51 +1915,63 @@ html[data-theme="light"] .cert-folder {
   outline-offset: 4px;
 }
 
-.cert-folder.is-round {
-  background: radial-gradient(circle at 50% 33%, #9a97df 0%, #8581c9 34%, #6d69b4 66%, #55519b 100%);
+/* Inner clip keeps the art, the band's blur and its border inside the rounded card in every browser. */
+.cert-folder-inner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  -webkit-clip-path: inset(0 round var(--card-radius));
+  clip-path: inset(0 round var(--card-radius));
+  background: var(--card-bg);
+  transform: translateZ(0);
 }
 
 .cert-folder-art {
   position: absolute;
   inset: 0;
-  display: block;
-}
-
-.cert-folder-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(8, 10, 16, 0) 58%, rgba(8, 10, 16, 0.34) 100%);
-  pointer-events: none;
-}
-
-.cert-folder-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-
-.cert-folder.is-round .cert-folder-art img {
-  position: absolute;
-  left: 50%;
-  top: 35%;
-  width: auto;
-  height: 64%;
-  max-width: none;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 14px 26px rgba(8, 10, 16, 0.36));
-}
-
-.cert-folder-art.is-empty {
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 35%, #9a97df, #6d69b4 60%, #45427f);
-  color: rgba(255, 255, 255, 0.82);
+  padding-bottom: 62px;
+}
+
+.cert-folder-mark {
+  display: grid;
+  place-items: center;
+  width: clamp(100px, 30%, 132px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 58%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 20px 40px rgba(0, 0, 0, 0.26);
+  color: var(--mark-color);
+  transition: transform 420ms var(--ease-motion-out);
+}
+
+.cert-folder-mark svg {
+  display: block;
+  width: 54%;
+  height: 54%;
+  fill: currentColor;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+}
+
+.cert-folder-mark.is-empty {
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
   letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+html[data-theme="light"] .cert-folder-mark {
+  border-color: rgba(255, 255, 255, 0.72);
+  background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.38) 62%, rgba(255, 255, 255, 0.2) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 34px rgba(15, 17, 21, 0.12);
+}
+
+html[data-theme="light"] .cert-folder-mark svg {
+  filter: none;
 }
 
 .cert-folder-bar {
@@ -1897,31 +1982,21 @@ html[data-theme="light"] .cert-folder {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 11px 14px 12px 18px;
+  overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(12, 14, 20, 0.46);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+  background: rgba(10, 12, 18, 0.5);
   color: #F5F6F7;
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
+  transition: background-color 280ms var(--ease), border-color 280ms var(--ease), color 280ms var(--ease);
 }
 
-.cert-folder-logo {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #FFFFFF;
-}
-
-.cert-folder-logo svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
+html[data-theme="light"] .cert-folder-bar {
+  border-top-color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.52);
+  color: #14161C;
 }
 
 .cert-folder-text {
@@ -1932,13 +2007,17 @@ html[data-theme="light"] .cert-folder {
 
 .cert-folder-name {
   display: block;
-  color: #F5F6F7;
+  color: inherit;
   font-family: var(--font-serif);
-  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
   font-weight: 400;
   letter-spacing: -0.012em;
   line-height: 1.1;
   text-shadow: 0 1px 10px rgba(8, 10, 16, 0.35);
+}
+
+html[data-theme="light"] .cert-folder-name {
+  text-shadow: none;
 }
 
 .cert-folder-count {
@@ -1952,6 +2031,10 @@ html[data-theme="light"] .cert-folder {
   text-transform: uppercase;
 }
 
+html[data-theme="light"] .cert-folder-count {
+  color: rgba(15, 17, 21, 0.62);
+}
+
 .cert-folder-open {
   flex: 0 0 auto;
   display: grid;
@@ -1963,6 +2046,12 @@ html[data-theme="light"] .cert-folder {
   background: rgba(255, 255, 255, 0.1);
   color: #FFFFFF;
   transition: transform 240ms var(--ease-motion-out), background-color 220ms var(--ease), border-color 220ms var(--ease);
+}
+
+html[data-theme="light"] .cert-folder-open {
+  border-color: rgba(15, 17, 21, 0.16);
+  background: rgba(255, 255, 255, 0.55);
+  color: #14161C;
 }
 
 .cert-folder-open svg {
@@ -1980,10 +2069,19 @@ html[data-theme="light"] .cert-folder {
     box-shadow: 0 28px 54px rgba(15, 17, 21, 0.18), 0 2px 6px rgba(15, 17, 21, 0.05);
   }
 
+  .cert-folder:hover .cert-folder-mark {
+    transform: scale(1.05);
+  }
+
   .cert-folder:hover .cert-folder-open {
     border-color: rgba(255, 255, 255, 0.5);
     background: rgba(255, 255, 255, 0.2);
     transform: translateX(2px);
+  }
+
+  html[data-theme="light"] .cert-folder:hover .cert-folder-open {
+    border-color: rgba(15, 17, 21, 0.3);
+    background: rgba(255, 255, 255, 0.85);
   }
 }
 
@@ -2197,19 +2295,12 @@ html[data-theme="light"] .cert-medal::before {
   text-transform: uppercase;
 }
 
-/* Row foot: hint, arrows, dots */
+/* Row foot: hint */
 
 .cert-stage-foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 22px;
-  padding: 0 clamp(18px, 3vw, 32px);
-}
-
-.cert-carousel[data-count="1"] .cert-stage-foot {
-  justify-content: center;
+  padding: 0 var(--cert-pad);
 }
 
 .cert-hint {
@@ -2345,43 +2436,41 @@ html[data-theme="light"] .cert-dot[aria-current="true"]::before {
 
 @media (max-width: 760px) {
   .cert-carousel {
-    --cert-gap: 16px;
+    --slide-w: min(72vw, 300px);
+    --cert-gap: 14px;
+    --cert-pad: 16px;
     padding: 16px 0;
     border-radius: 24px;
   }
 
-  .cert-carousel[data-count="1"] .cert-track {
-    padding-left: 32px;
-    padding-right: 32px;
-  }
-
-  .cert-carousel[data-count]:not([data-count="1"]) {
-    --slide-w: 86%;
-  }
-
   .cert-track {
     padding-top: 8px;
-    padding-bottom: 26px;
+    padding-bottom: 20px;
+  }
+
+  .cert-carousel.is-scrollable .cert-scroll-rail {
+    display: none;
+  }
+
+  .cert-track::-webkit-scrollbar {
+    display: none;
   }
 
   .cert-folder {
-    border-radius: 18px;
+    --card-radius: 18px;
+  }
+
+  .cert-folder-art {
+    padding-bottom: 48px;
+  }
+
+  .cert-folder-mark {
+    width: clamp(72px, 30%, 96px);
   }
 
   .cert-folder-bar {
     gap: 9px;
-    padding: 9px 10px;
-  }
-
-  .cert-folder-logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-  }
-
-  .cert-folder-logo svg {
-    width: 17px;
-    height: 17px;
+    padding: 8px 9px 9px 12px;
   }
 
   .cert-folder-name {
@@ -2400,8 +2489,6 @@ html[data-theme="light"] .cert-dot[aria-current="true"]::before {
   }
 
   .cert-stage-foot {
-    justify-content: center;
-    gap: 12px;
     padding: 0 16px;
   }
 
@@ -2484,7 +2571,10 @@ html[data-theme="light"] .cert-viewer-backdrop {
   cursor: pointer;
 }
 
-.cert-folder-logo.cert-viewer-logo {
+.cert-viewer-logo {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   border: 1px solid var(--line);
@@ -2493,6 +2583,13 @@ html[data-theme="light"] .cert-viewer-backdrop {
   box-shadow: var(--nav-shadow);
   color: var(--text);
   pointer-events: none;
+}
+
+.cert-viewer-logo svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
 }
 
 .cert-viewer-heading {
@@ -2833,7 +2930,7 @@ html[data-theme="light"] .cert-viewer-info {
     gap: 11px;
   }
 
-  .cert-folder-logo.cert-viewer-logo {
+  .cert-viewer-logo {
     width: 40px;
     height: 40px;
     border-radius: 12px;
@@ -2936,11 +3033,12 @@ html[data-theme="light"] .cert-viewer-info {
   }
 
   .cert-medal::before,
-  .cert-slide,
   .cert-shine,
   .cert-arrow,
   .cert-dot::before,
   .cert-folder,
+  .cert-folder-mark,
+  .cert-folder-bar,
   .cert-folder-open,
   .cert-folder-back,
   .cert-viewer-backdrop,
@@ -2959,6 +3057,7 @@ html[data-theme="light"] .cert-viewer-info {
   }
 
   .cert-folder:hover,
+  .cert-folder:hover .cert-folder-mark,
   .cert-folder:hover .cert-folder-open,
   .cert-folder-back:hover {
     transform: none;
