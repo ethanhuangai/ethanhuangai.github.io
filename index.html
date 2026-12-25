@@ -244,7 +244,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <div class="loader" id="loader" aria-hidden="true">
@@ -628,17 +628,17 @@
           <h2 class="section-title" id="certs-title">Course complete.<br><em>Still learning.</em></h2>
         </header>
 
-        <div class="cert-carousel reveal" data-certs data-count="1" style="--delay: 80ms">
-          <ul class="cert-track" data-cert-track role="list" aria-label="Certification badges"></ul>
+        <div class="cert-carousel reveal" data-certs data-count="2" style="--delay: 80ms">
+          <ul class="cert-track" data-cert-track role="list" aria-label="Academy folders"></ul>
 
           <div class="cert-stage-foot">
-            <p class="cert-hint">Click or tap a badge to open it.</p>
+            <p class="cert-hint">Click or tap a folder to open it.</p>
             <div class="cert-controls" data-cert-controls hidden>
-              <button class="cert-arrow" type="button" data-cert-prev aria-label="Previous badge">
+              <button class="cert-arrow" type="button" data-cert-prev aria-label="Previous folder">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 4.6 6.8 10l5.4 5.4"></path></svg>
               </button>
-              <div class="cert-dots" data-cert-dots role="group" aria-label="Choose a badge"></div>
-              <button class="cert-arrow" type="button" data-cert-next aria-label="Next badge">
+              <div class="cert-dots" data-cert-dots role="group" aria-label="Choose a folder"></div>
+              <button class="cert-arrow" type="button" data-cert-next aria-label="Next folder">
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.8 4.6 13.2 10l-5.4 5.4"></path></svg>
               </button>
             </div>
@@ -647,6 +647,7 @@
           <noscript>
             <figure class="cert-fallback">
               <img src="assets/claude-academy-badge.png" alt="Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026" width="1200" height="818">
+              <img src="assets/openai-ai-foundations-badge.png" alt="OpenAI Academy AI Foundations badge" width="400" height="400">
             </figure>
           </noscript>
         </div>
@@ -702,37 +703,53 @@
     </button>
   </div>
 
-  <div class="cert-viewer" id="cert-viewer" role="dialog" aria-modal="true" aria-labelledby="cert-viewer-title" aria-describedby="cert-viewer-desc" hidden>
+  <div class="cert-viewer" id="cert-viewer" role="dialog" aria-modal="true" aria-labelledby="cert-viewer-folder-title" data-mode="folder" hidden>
     <div class="cert-viewer-backdrop" data-cert-viewer-close></div>
 
-    <figure class="cert-viewer-stage">
-      <button class="cert-medal cert-viewer-medal" type="button" data-cert-viewer-medal>
-        <span class="cert-float">
-          <span class="cert-coin">
-            <span class="cert-thick" aria-hidden="true"></span>
-            <span class="cert-face" data-cert-viewer-face>
-              <img src="assets/claude-academy-badge.png" alt="Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026" width="1200" height="818" draggable="false">
-              <span class="cert-shine" aria-hidden="true"></span>
+    <div class="cert-viewer-shell">
+      <header class="cert-viewer-head" data-cert-viewer-head>
+        <button class="cert-folder-back" type="button" data-cert-viewer-back hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 4.6 6.8 10l5.4 5.4"></path></svg>
+          <span class="cert-folder-back-text">All badges</span>
+        </button>
+        <span class="cert-folder-logo cert-viewer-logo" data-cert-viewer-logo aria-hidden="true"></span>
+        <div class="cert-viewer-heading">
+          <h3 class="cert-viewer-folder-title" id="cert-viewer-folder-title" data-cert-viewer-folder-title>Claude Academy</h3>
+          <p class="cert-viewer-count" data-cert-viewer-count>1 badge</p>
+        </div>
+      </header>
+
+      <div class="cert-folder-view" data-cert-folder-view></div>
+
+      <figure class="cert-viewer-stage" data-cert-medal-stage hidden>
+        <button class="cert-medal cert-viewer-medal" type="button" data-cert-viewer-medal>
+          <span class="cert-float">
+            <span class="cert-coin">
+              <span class="cert-thick" aria-hidden="true"></span>
+              <span class="cert-face" data-cert-viewer-face>
+                <img src="assets/claude-academy-badge.png" alt="Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026" width="1200" height="818" draggable="false">
+                <span class="cert-shine" aria-hidden="true"></span>
+              </span>
             </span>
           </span>
-        </span>
-      </button>
+        </button>
 
-      <figcaption class="cert-viewer-info">
-        <div class="cert-viewer-copy">
-          <p class="mini-label" data-cert-viewer-issuer>Claude Academy</p>
-          <h3 class="cert-viewer-title" id="cert-viewer-title" data-cert-viewer-title>Building effective human-agent teams (beta)</h3>
-          <p class="cert-viewer-desc" id="cert-viewer-desc" data-cert-viewer-desc>A Claude Academy course on how people and agents work together.</p>
-        </div>
-        <dl class="cert-meta cert-viewer-meta">
-          <div><dt>Issued</dt><dd data-cert-viewer-date>December 24, 2026</dd></div>
-          <div><dt>Format</dt><dd data-cert-viewer-format>Course completion badge</dd></div>
-        </dl>
-      </figcaption>
-    </figure>
+        <figcaption class="cert-viewer-info">
+          <div class="cert-viewer-copy">
+            <p class="mini-label" data-cert-viewer-issuer>Claude Academy</p>
+            <h3 class="cert-viewer-title" id="cert-viewer-title" data-cert-viewer-title>Building effective human-agent teams (beta)</h3>
+            <p class="cert-viewer-desc" id="cert-viewer-desc" data-cert-viewer-desc>A Claude Academy course on how people and agents work together.</p>
+          </div>
+          <dl class="cert-meta cert-viewer-meta">
+            <div><dt>Issued</dt><dd data-cert-viewer-date>December 24, 2026</dd></div>
+            <div><dt>Format</dt><dd data-cert-viewer-format>Course completion badge</dd></div>
+          </dl>
+        </figcaption>
+      </figure>
+    </div>
 
-    <button class="cert-viewer-close" type="button" data-cert-viewer-close aria-label="Close badge view">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
+    <button class="cert-viewer-close" type="button" data-cert-viewer-close aria-label="Close folder view">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"></path></svg>
     </button>
   </div>
 
@@ -799,6 +816,6 @@
     })();
   </script>
 
-  <script src="script.js?v=11" defer></script>
+  <script src="script.js?v=12" defer></script>
 </body>
 </html>

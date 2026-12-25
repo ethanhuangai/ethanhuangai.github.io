@@ -368,20 +368,55 @@
     });
   }
 
-  /* Certifications: badge data, the scroll-snap row and the 3D medal */
+  /* Certifications: academy folders, the scroll-snap folder row and the 3D medal */
 
-  /* To add a badge, copy one entry below and fill in each field. Leave image as "" until the file is ready: the badge then shows a quiet placeholder. */
-  var certifications = [
+  /* To add an academy folder, copy one object in academies below.
+     id must be unique, name is the folder title, logo picks a mark from ACADEMY_LOGOS
+     (add an inline SVG there if you need a new one), and badges lists the badges inside the folder.
+     To add a badge, copy one entry in a badges list and fill in each field.
+     Leave image as "" until the file is ready: the badge then shows a quiet placeholder. */
+
+  var ACADEMY_LOGOS = {
+    anthropic: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/></svg>',
+    openai: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>'
+  };
+
+  var academies = [
     {
-      title: 'Building effective human-agent teams (beta)',
-      issuer: 'Claude Academy',
-      date: 'December 24, 2026',
-      format: 'Course completion badge',
-      description: 'A Claude Academy course on how people and agents work together.',
-      image: 'assets/claude-academy-badge.png',
-      width: 1200,
-      height: 818,
-      alt: 'Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026'
+      id: 'claude-academy',
+      name: 'Claude Academy',
+      logo: 'anthropic',
+      badges: [
+        {
+          title: 'Building effective human-agent teams (beta)',
+          issuer: 'Claude Academy',
+          date: 'December 24, 2026',
+          format: 'Course completion badge',
+          description: 'A Claude Academy course on how people and agents work together.',
+          image: 'assets/claude-academy-badge.png',
+          width: 1200,
+          height: 818,
+          alt: 'Claude Academy Course Completion Badge for Building effective human-agent teams (beta), presented to Ethan Huang and issued December 24, 2026'
+        }
+      ]
+    },
+    {
+      id: 'openai-academy',
+      name: 'OpenAI Academy',
+      logo: 'openai',
+      badges: [
+        {
+          title: 'AI Foundations',
+          issuer: 'OpenAI Academy',
+          date: 'December 24, 2026',
+          format: 'Course completion badge',
+          description: 'An OpenAI Academy course on the foundations of AI.',
+          image: 'assets/openai-ai-foundations-badge.png',
+          width: 400,
+          height: 400,
+          alt: 'OpenAI Academy AI Foundations badge'
+        }
+      ]
     }
   ];
 
@@ -395,6 +430,13 @@
     var certNext = certCarousel.querySelector('[data-cert-next]');
 
     var certViewer = document.getElementById('cert-viewer');
+    var certViewerHead = certViewer ? certViewer.querySelector('[data-cert-viewer-head]') : null;
+    var certViewerBack = certViewer ? certViewer.querySelector('[data-cert-viewer-back]') : null;
+    var certViewerLogo = certViewer ? certViewer.querySelector('[data-cert-viewer-logo]') : null;
+    var certViewerFolderTitleEl = certViewer ? certViewer.querySelector('[data-cert-viewer-folder-title]') : null;
+    var certViewerCountEl = certViewer ? certViewer.querySelector('[data-cert-viewer-count]') : null;
+    var certFolderView = certViewer ? certViewer.querySelector('[data-cert-folder-view]') : null;
+    var certMedalStage = certViewer ? certViewer.querySelector('[data-cert-medal-stage]') : null;
     var certViewerMedal = certViewer ? certViewer.querySelector('[data-cert-viewer-medal]') : null;
     var certViewerFace = certViewer ? certViewer.querySelector('[data-cert-viewer-face]') : null;
     var certViewerClose = certViewer ? certViewer.querySelector('.cert-viewer-close') : null;
@@ -408,13 +450,34 @@
     var certCurrent = -1;
     var certScrollFrame = null;
     var certSettleTimer = null;
-    var certTotal = certifications.length;
+    var certTotal = academies.length;
     var certViewerOpen = false;
     var certViewerClosing = false;
     var certViewerTimer = null;
     var certViewerTiltTimer = null;
     var certViewerReturn = null;
     var certViewerPointerId = null;
+
+    var certOpenAcademyIndex = -1;
+    var certOpenBadgeIndex = -1;
+    var certFolderBadges = [];
+    var certViewerBadges = [];
+    var certRowTrack = null;
+    var certRowDots = null;
+    var certRowPrev = null;
+    var certRowNext = null;
+    var certRowCurrent = -1;
+    var certRowScrollFrame = null;
+    var certRowSettleTimer = null;
+    var certRoundCache = {};
+
+    function certCountLabel(count) {
+      return count + (count === 1 ? ' badge' : ' badges');
+    }
+
+    function certAcademyLogo(academy) {
+      return (academy && ACADEMY_LOGOS[academy.logo]) || '';
+    }
 
     function certInitials(name) {
       var letters = String(name || '').split(/\s+/).filter(Boolean).map(function (word) {
@@ -427,6 +490,55 @@
       return item.alt || ((item.title || 'Certification') + ', ' + (item.issuer || ''));
     }
 
+    function certSetRound(face, round) {
+      if (!face) return;
+      var coin = face.parentNode;
+      var thick = coin ? coin.querySelector('.cert-thick') : null;
+      var medal = face.closest ? face.closest('.cert-medal') : null;
+      face.classList.toggle('is-round', round);
+      if (thick) thick.classList.toggle('is-round', round);
+      if (medal) medal.classList.toggle('is-round', round);
+    }
+
+    /* A badge whose image has transparent corners (a round badge PNG) becomes a round coin. */
+    function certCheckRound(src, done) {
+      if (!src) return;
+      var probe = new Image();
+      probe.onload = function () {
+        var round = false;
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 2;
+          canvas.height = 2;
+          var ctx = canvas.getContext('2d');
+          var w = probe.naturalWidth || probe.width;
+          var h = probe.naturalHeight || probe.height;
+          var corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+          var clear = 0;
+          corners.forEach(function (point) {
+            ctx.clearRect(0, 0, 2, 2);
+            ctx.drawImage(probe, point[0], point[1], 1, 1, 0, 0, 1, 1);
+            if (ctx.getImageData(0, 0, 1, 1).data[3] < 24) clear += 1;
+          });
+          round = w > 0 && h > 0 && clear >= 3;
+        } catch (error) {
+          round = false;
+        }
+        certRoundCache[src] = round;
+        if (done) done(round);
+      };
+      probe.onerror = function () {
+        certRoundCache[src] = false;
+      };
+      probe.src = src;
+    }
+
+    academies.forEach(function (academy) {
+      (academy.badges || []).forEach(function (badge) {
+        if (badge.image) certCheckRound(badge.image);
+      });
+    });
+
     function certFillFace(face, item, index) {
       if (!face) return;
       var alt = certAlt(item);
@@ -434,6 +546,9 @@
       face.classList.remove('cert-face--empty');
 
       if (item.image) {
+        var known = certRoundCache[item.image];
+        certSetRound(face, known === true);
+
         var img = document.createElement('img');
         img.src = item.image;
         img.alt = alt;
@@ -443,7 +558,14 @@
         img.decoding = 'async';
         img.draggable = false;
         face.appendChild(img);
+
+        if (known === undefined) {
+          certCheckRound(item.image, function (round) {
+            certSetRound(face, round);
+          });
+        }
       } else {
+        certSetRound(face, false);
         face.classList.add('cert-face--empty');
         var placeholder = document.createElement('span');
         placeholder.className = 'cert-placeholder';
@@ -466,6 +588,29 @@
       shine.className = 'cert-shine';
       shine.setAttribute('aria-hidden', 'true');
       face.appendChild(shine);
+    }
+
+    function certBuildMedal(item, index) {
+      var medal = document.createElement('button');
+      medal.className = 'cert-medal cert-folder-badge';
+      medal.type = 'button';
+
+      var floater = document.createElement('span');
+      floater.className = 'cert-float';
+      var coin = document.createElement('span');
+      coin.className = 'cert-coin';
+      var thick = document.createElement('span');
+      thick.className = 'cert-thick';
+      thick.setAttribute('aria-hidden', 'true');
+      var face = document.createElement('span');
+      face.className = 'cert-face';
+
+      coin.appendChild(thick);
+      coin.appendChild(face);
+      floater.appendChild(coin);
+      medal.appendChild(floater);
+      certFillFace(face, item, index);
+      return medal;
     }
 
     function certResetTilt(medal) {
@@ -546,52 +691,71 @@
       }
     }
 
+    /* Folder cards in the Certifications row */
     if (certTrack) {
-      certifications.forEach(function (item, index) {
+      academies.forEach(function (academy, index) {
+        var badges = academy.badges || [];
         var slide = document.createElement('li');
         slide.className = 'cert-slide';
         slide.style.setProperty('--i', String(index));
         slide.setAttribute('role', 'listitem');
-        slide.setAttribute('aria-label', 'Badge ' + (index + 1) + ' of ' + certTotal);
 
-        var medal = document.createElement('button');
-        medal.className = 'cert-medal';
-        medal.type = 'button';
-        medal.setAttribute('aria-haspopup', 'dialog');
+        var folder = document.createElement('button');
+        folder.className = 'cert-folder';
+        folder.type = 'button';
+        folder.setAttribute('aria-haspopup', 'dialog');
+        folder.setAttribute('aria-label', 'Open ' + academy.name + ' folder, ' + certCountLabel(badges.length));
 
-        var floater = document.createElement('span');
-        floater.className = 'cert-float';
-        var coin = document.createElement('span');
-        coin.className = 'cert-coin';
-        var thick = document.createElement('span');
-        thick.className = 'cert-thick';
-        thick.setAttribute('aria-hidden', 'true');
-        var face = document.createElement('span');
-        face.className = 'cert-face';
-        certFillFace(face, item, index);
+        var tab = document.createElement('span');
+        tab.className = 'cert-folder-tab';
+        tab.setAttribute('aria-hidden', 'true');
 
-        coin.appendChild(thick);
-        coin.appendChild(face);
-        floater.appendChild(coin);
-        medal.appendChild(floater);
-        slide.appendChild(medal);
+        var body = document.createElement('span');
+        body.className = 'cert-folder-body';
+
+        var logo = document.createElement('span');
+        logo.className = 'cert-folder-logo';
+        logo.setAttribute('aria-hidden', 'true');
+        logo.innerHTML = certAcademyLogo(academy);
+
+        var text = document.createElement('span');
+        text.className = 'cert-folder-text';
+        var name = document.createElement('span');
+        name.className = 'cert-folder-name';
+        name.textContent = academy.name;
+        var count = document.createElement('span');
+        count.className = 'cert-folder-count';
+        count.textContent = certCountLabel(badges.length);
+        text.appendChild(name);
+        text.appendChild(count);
+
+        var openIcon = document.createElement('span');
+        openIcon.className = 'cert-folder-open';
+        openIcon.setAttribute('aria-hidden', 'true');
+        openIcon.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 4.6 13.2 10l-5.4 5.4"></path></svg>';
+
+        body.appendChild(logo);
+        body.appendChild(text);
+        body.appendChild(openIcon);
+        folder.appendChild(tab);
+        folder.appendChild(body);
+        slide.appendChild(folder);
         certTrack.appendChild(slide);
 
-        var info = { el: slide, medal: medal, item: item, index: index };
-        certSlides.push(info);
+        certSlides.push({ el: slide, folder: folder, academy: academy, index: index });
 
-        medal.addEventListener('click', function () {
-          certOpenViewer(index, medal);
+        folder.addEventListener('click', function () {
+          certOpenFolder(index, folder);
         });
       });
     }
 
     if (certDots && certTotal > 1) {
-      certifications.forEach(function (item, index) {
+      academies.forEach(function (academy, index) {
         var dot = document.createElement('button');
         dot.className = 'cert-dot';
         dot.type = 'button';
-        dot.setAttribute('aria-label', 'Show badge ' + (index + 1) + ': ' + (item.title || ''));
+        dot.setAttribute('aria-label', 'Show folder ' + (index + 1) + ': ' + academy.name);
         dot.addEventListener('click', function () {
           certSetCurrent(index, true);
         });
@@ -630,9 +794,222 @@
 
     window.addEventListener('resize', function () {
       certSetCurrent(certNearest(), false);
+      if (certRowTrack) certRowSetCurrent(certRowNearest(), false);
     });
 
-    function certPaintViewer(item) {
+    /* Expanded folder: badge list inside the folder */
+    function certRowNearest() {
+      if (!certRowTrack || !certViewerBadges.length) return 0;
+      var center = certRowTrack.scrollLeft + certRowTrack.clientWidth / 2;
+      var best = 0;
+      var bestDist = Infinity;
+      certViewerBadges.forEach(function (slide, index) {
+        var mid = slide.el.offsetLeft + slide.el.offsetWidth / 2;
+        var dist = Math.abs(mid - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = index;
+        }
+      });
+      return best;
+    }
+
+    function certRowSetCurrent(index, animate) {
+      if (!certViewerBadges.length) return;
+      index = Math.max(0, Math.min(certViewerBadges.length - 1, index));
+      certRowCurrent = index;
+
+      certViewerBadges.forEach(function (slide, i) {
+        slide.el.classList.toggle('is-current', i === index);
+      });
+
+      if (certRowDots) {
+        Array.prototype.slice.call(certRowDots.children).forEach(function (dot, i) {
+          if (i === index) {
+            dot.setAttribute('aria-current', 'true');
+          } else {
+            dot.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      if (certRowPrev) certRowPrev.disabled = index === 0;
+      if (certRowNext) certRowNext.disabled = index === certViewerBadges.length - 1;
+
+      if (animate && certRowTrack) {
+        var slide = certViewerBadges[index].el;
+        var left = slide.offsetLeft - (certRowTrack.clientWidth - slide.offsetWidth) / 2;
+        if (reduceMotion.matches) {
+          certRowTrack.scrollLeft = left;
+        } else {
+          try {
+            certRowTrack.scrollTo({ left: left, behavior: 'smooth' });
+          } catch (error) {
+            certRowTrack.scrollLeft = left;
+          }
+        }
+      }
+    }
+
+    function certArrowButton(label, path) {
+      var button = document.createElement('button');
+      button.className = 'cert-arrow';
+      button.type = 'button';
+      button.setAttribute('aria-label', label);
+      button.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"></path></svg>';
+      return button;
+    }
+
+    function certClearFolderView() {
+      certFolderBadges = [];
+      certViewerBadges = [];
+      certRowTrack = null;
+      certRowDots = null;
+      certRowPrev = null;
+      certRowNext = null;
+      certRowCurrent = -1;
+      if (certFolderView) {
+        while (certFolderView.firstChild) certFolderView.removeChild(certFolderView.firstChild);
+      }
+    }
+
+    function certPaintFolderHead(academy) {
+      if (certViewerLogo) certViewerLogo.innerHTML = certAcademyLogo(academy);
+      if (certViewerFolderTitleEl) certViewerFolderTitleEl.textContent = academy.name;
+      if (certViewerCountEl) certViewerCountEl.textContent = certCountLabel((academy.badges || []).length);
+    }
+
+    function certSetViewerMode(mode) {
+      if (!certViewer) return;
+      var medalMode = mode === 'medal';
+      certViewer.setAttribute('data-mode', medalMode ? 'medal' : 'folder');
+      if (certFolderView) certFolderView.hidden = medalMode;
+      if (certMedalStage) certMedalStage.hidden = !medalMode;
+      if (certViewerBack) certViewerBack.hidden = !medalMode;
+      if (certViewerHead) certViewerHead.classList.toggle('is-back', medalMode);
+      if (medalMode) {
+        certViewer.setAttribute('aria-describedby', 'cert-viewer-desc');
+      } else {
+        certViewer.removeAttribute('aria-describedby');
+      }
+    }
+
+    function certBuildFolderView(academy) {
+      certClearFolderView();
+      if (!certFolderView || !academy) return;
+      var badges = academy.badges || [];
+      if (!badges.length) return;
+
+      if (badges.length === 1) {
+        var single = document.createElement('div');
+        single.className = 'cert-folder-single';
+        var singleMedal = certBuildMedal(badges[0], 0);
+        singleMedal.setAttribute('aria-label', 'View ' + (badges[0].title || 'badge') + ' in 3D');
+        singleMedal.addEventListener('click', function () {
+          certOpenBadge(0);
+        });
+        single.appendChild(singleMedal);
+        certFolderView.appendChild(single);
+        certFolderBadges.push({ medal: singleMedal, badge: badges[0], index: 0 });
+
+        var singleHint = document.createElement('p');
+        singleHint.className = 'cert-hint cert-folder-hint';
+        singleHint.textContent = 'Click or tap a badge to open it.';
+        certFolderView.appendChild(singleHint);
+        return;
+      }
+
+      var row = document.createElement('div');
+      row.className = 'cert-folder-row';
+
+      var track = document.createElement('ul');
+      track.className = 'cert-folder-track';
+      track.setAttribute('role', 'list');
+      track.setAttribute('aria-label', academy.name + ' badges');
+      certRowTrack = track;
+
+      badges.forEach(function (badge, index) {
+        var li = document.createElement('li');
+        li.className = 'cert-folder-slide';
+        li.style.setProperty('--i', String(index));
+        li.setAttribute('role', 'listitem');
+
+        var medal = certBuildMedal(badge, index);
+        medal.setAttribute('aria-label', 'View ' + (badge.title || 'badge') + ' in 3D');
+        medal.addEventListener('click', function () {
+          certOpenBadge(index);
+        });
+
+        li.appendChild(medal);
+        track.appendChild(li);
+        certViewerBadges.push({ el: li, medal: medal, badge: badge, index: index });
+        certFolderBadges.push({ medal: medal, badge: badge, index: index });
+      });
+
+      row.appendChild(track);
+
+      var foot = document.createElement('div');
+      foot.className = 'cert-folder-row-foot';
+
+      var hint = document.createElement('p');
+      hint.className = 'cert-hint cert-folder-hint';
+      hint.textContent = 'Click or tap a badge to open it.';
+      foot.appendChild(hint);
+
+      if (badges.length > 1) {
+        var controls = document.createElement('div');
+        controls.className = 'cert-controls';
+        certRowPrev = certArrowButton('Previous badge', 'M12.2 4.6 6.8 10l5.4 5.4');
+        certRowDots = document.createElement('div');
+        certRowDots.className = 'cert-dots';
+        certRowDots.setAttribute('role', 'group');
+        certRowDots.setAttribute('aria-label', 'Choose a badge');
+        certRowNext = certArrowButton('Next badge', 'M7.8 4.6 13.2 10l-5.4 5.4');
+
+        badges.forEach(function (badge, index) {
+          var dot = document.createElement('button');
+          dot.className = 'cert-dot';
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Show badge ' + (index + 1) + ': ' + (badge.title || ''));
+          dot.addEventListener('click', function () {
+            certRowSetCurrent(index, true);
+          });
+          certRowDots.appendChild(dot);
+        });
+
+        certRowPrev.addEventListener('click', function () {
+          certRowSetCurrent(certRowCurrent - 1, true);
+        });
+        certRowNext.addEventListener('click', function () {
+          certRowSetCurrent(certRowCurrent + 1, true);
+        });
+
+        track.addEventListener('scroll', function () {
+          if (certRowScrollFrame) return;
+          certRowScrollFrame = window.requestAnimationFrame(function () {
+            certRowScrollFrame = null;
+            if (certRowSettleTimer) window.clearTimeout(certRowSettleTimer);
+            certRowSettleTimer = window.setTimeout(function () {
+              certRowSettleTimer = null;
+              certRowSetCurrent(certRowNearest(), false);
+            }, 90);
+          });
+        }, { passive: true });
+
+        controls.appendChild(certRowPrev);
+        controls.appendChild(certRowDots);
+        controls.appendChild(certRowNext);
+        foot.appendChild(controls);
+      }
+
+      row.appendChild(foot);
+      certFolderView.appendChild(row);
+
+      if (certRowTrack) certRowSetCurrent(0, false);
+    }
+
+    /* Expanded folder: one badge becomes the 3D medal with its description card */
+    function certPaintMedal(item) {
       if (!certViewer) return;
       certFillFace(certViewerFace, item, 0);
       if (certViewerIssuerEl) certViewerIssuerEl.textContent = item.issuer || '';
@@ -646,11 +1023,47 @@
       }
     }
 
-    function certOpenViewer(index, trigger) {
-      if (!certViewer || !certViewerMedal || !certSlides.length) return;
-      index = Math.max(0, Math.min(certSlides.length - 1, index));
-      var slide = certSlides[index];
-      if (!slide) return;
+    function certOpenBadge(index) {
+      if (!certViewer || !certViewerMedal) return;
+      var academy = academies[certOpenAcademyIndex];
+      var badge = academy && (academy.badges || [])[index];
+      if (!badge) return;
+      certOpenBadgeIndex = index;
+      certPaintMedal(badge);
+      if (certViewerTiltTimer) {
+        window.clearTimeout(certViewerTiltTimer);
+        certViewerTiltTimer = null;
+      }
+      certResetTilt(certViewerMedal);
+      certViewerMedal.classList.add('is-active');
+      certSetViewerMode('medal');
+      certViewerMedal.focus({ preventScroll: true });
+    }
+
+    function certBackToFolder() {
+      if (!certViewer || !certViewerOpen || certViewer.getAttribute('data-mode') !== 'medal') return;
+      if (certViewerTiltTimer) {
+        window.clearTimeout(certViewerTiltTimer);
+        certViewerTiltTimer = null;
+      }
+      certResetTilt(certViewerMedal);
+      if (certViewerMedal) certViewerMedal.classList.remove('is-active');
+      certSetViewerMode('folder');
+      var target = null;
+      if (certViewerBadges.length) {
+        var slide = certViewerBadges[Math.max(0, Math.min(certViewerBadges.length - 1, certOpenBadgeIndex))];
+        if (slide) target = slide.medal;
+      } else if (certFolderBadges.length) {
+        target = certFolderBadges[0].medal;
+      }
+      if (target) target.focus({ preventScroll: true });
+    }
+
+    function certOpenFolder(index, trigger) {
+      if (!certViewer || !certFolderView) return;
+      index = Math.max(0, Math.min(academies.length - 1, index));
+      var academy = academies[index];
+      if (!academy) return;
 
       if (certViewerTimer) {
         window.clearTimeout(certViewerTimer);
@@ -660,14 +1073,18 @@
 
       if (certCurrent !== index) certSetCurrent(index, true);
 
-      certViewerReturn = trigger || slide.medal;
-      certPaintViewer(slide.item);
+      certViewerReturn = trigger || (certSlides[index] && certSlides[index].folder) || null;
+      certOpenAcademyIndex = index;
+      certOpenBadgeIndex = -1;
+      certPaintFolderHead(academy);
+      certBuildFolderView(academy);
       if (certViewerTiltTimer) {
         window.clearTimeout(certViewerTiltTimer);
         certViewerTiltTimer = null;
       }
       certResetTilt(certViewerMedal);
-      certViewerMedal.classList.add('is-active');
+      if (certViewerMedal) certViewerMedal.classList.remove('is-active');
+      certSetViewerMode('folder');
 
       certViewer.hidden = false;
       certViewerOpen = true;
@@ -675,7 +1092,8 @@
       certViewer.offsetWidth;
       certViewer.classList.remove('is-closing');
       certViewer.classList.add('is-open');
-      certViewerMedal.focus({ preventScroll: true });
+      var first = certFolderBadges.length ? certFolderBadges[0].medal : certViewerBack;
+      if (first) first.focus({ preventScroll: true });
     }
 
     function certCloseViewer() {
@@ -703,6 +1121,13 @@
       }, reduceMotion.matches ? 0 : 300);
     }
 
+    function certViewerFocusables() {
+      if (!certViewer) return [];
+      return Array.prototype.slice.call(certViewer.querySelectorAll('button')).filter(function (el) {
+        return !el.disabled && !el.hidden && el.getClientRects().length > 0;
+      });
+    }
+
     if (certViewer && certViewerMedal) {
       Array.prototype.slice.call(certViewer.querySelectorAll('[data-cert-viewer-close]')).forEach(function (el) {
         el.addEventListener('click', function () {
@@ -710,16 +1135,30 @@
         });
       });
 
+      if (certViewerBack) {
+        certViewerBack.addEventListener('click', function () {
+          certBackToFolder();
+        });
+      }
+
+      if (certViewerHead) {
+        certViewerHead.addEventListener('click', function () {
+          if (certViewer.getAttribute('data-mode') === 'medal') certBackToFolder();
+        });
+      }
+
       certViewerMedal.addEventListener('click', function () {
-        certCloseViewer();
+        certBackToFolder();
       });
 
       certViewerMedal.addEventListener('pointerdown', function (event) {
+        if (certViewer.getAttribute('data-mode') !== 'medal') return;
         certViewerPointerId = event.pointerId;
       });
 
       certViewerMedal.addEventListener('pointermove', function (event) {
         if (reduceMotion.matches || !certViewerOpen) return;
+        if (certViewer.getAttribute('data-mode') !== 'medal') return;
         if (event.pointerType === 'mouse' || certViewerPointerId === event.pointerId) {
           certViewerMedal.classList.add('is-tracking');
           certTilt(certViewerMedal, event.clientX, event.clientY);
@@ -734,7 +1173,6 @@
       }
 
       certViewerMedal.addEventListener('pointerup', certViewerRelease);
-
       certViewerMedal.addEventListener('pointercancel', certViewerRelease);
 
       certViewerMedal.addEventListener('pointerleave', function (event) {
@@ -744,6 +1182,7 @@
 
       certViewerMedal.addEventListener('keydown', function (event) {
         if (!certViewerOpen || reduceMotion.matches) return;
+        if (certViewer.getAttribute('data-mode') !== 'medal') return;
 
         var coin = certViewerMedal.querySelector('.cert-coin');
         if (!coin) return;
@@ -776,7 +1215,7 @@
         if (certViewerTiltTimer) window.clearTimeout(certViewerTiltTimer);
         certViewerTiltTimer = window.setTimeout(function () {
           certViewerTiltTimer = null;
-          if (!certViewerOpen) return;
+          if (!certViewerOpen || certViewer.getAttribute('data-mode') !== 'medal') return;
           certResetTilt(certViewerMedal);
         }, 1100);
       });
@@ -791,7 +1230,7 @@
         }
 
         if (event.key === 'Tab') {
-          var focusables = [certViewerMedal, certViewerClose].filter(Boolean);
+          var focusables = certViewerFocusables();
           if (!focusables.length) {
             event.preventDefault();
             return;
