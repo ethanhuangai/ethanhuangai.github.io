@@ -55,9 +55,13 @@
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-nav]'));
   var navPill = document.querySelector('.nav-pill');
   var railLinks = Array.prototype.slice.call(document.querySelectorAll('.section-rail a[data-rail]'));
-  var sections = ['top', 'about', 'work', 'forma', 'footer'].map(function (id) {
-    return document.getElementById(id);
-  }).filter(Boolean);
+  var sections = [];
+
+  railLinks.forEach(function (link) {
+    var section = document.getElementById(link.getAttribute('data-rail'));
+    if (section && sections.indexOf(section) === -1) sections.push(section);
+  });
+
   var activeId = '';
   var railActiveId = '';
 
